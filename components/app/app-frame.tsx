@@ -52,11 +52,13 @@ function BottomTabs({ active, onTab }: { active: Tab; onTab: (tab: Tab) => void 
                 onClick={() => onTab(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
-                  isActive ? 'text-primary' : 'text-muted-foreground',
+                  'flex flex-1 flex-col items-center justify-center gap-0.5 text-xs',
+                  isActive ? 'font-bold text-primary' : 'font-medium text-muted-foreground',
                 )}
               >
-                <Icon className="size-6" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                <span className={cn('flex h-8 w-14 items-center justify-center rounded-full', isActive && 'bg-accent')}>
+                  <Icon className="size-6" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                </span>
                 {label}
               </button>
             </li>

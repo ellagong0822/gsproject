@@ -4,31 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 앱의 모든 색은 여기에서만 정해요. */
+/* 앱의 모든 색은 여기에서만 정해요.
+   테마: #a3b18a #dad7cd #588157 #3a5a40 #344e41 */
 :root {
-  --background: #ffffff;
-  --foreground: #1f2937;
+  --background: #dad7cd;
+  --foreground: #344e41;
   --card: #ffffff;
-  --card-foreground: #1f2937;
+  --card-foreground: #344e41;
   --popover: #ffffff;
-  --popover-foreground: #1f2937;
+  --popover-foreground: #344e41;
   /* 주요 버튼, 선택한 탭 */
-  --primary: #15803d;
+  --primary: #3a5a40;
   --primary-foreground: #ffffff;
-  --secondary: #f1f1ee;
-  --secondary-foreground: #1f2937;
-  --muted: #f1f1ee;
-  --muted-foreground: #5f6673;
+  --secondary: #f1f0eb;
+  --secondary-foreground: #344e41;
+  --muted: #f1f0eb;
+  --muted-foreground: #4a5d4f;
   /* 선택한 칸과 강조 바탕 */
-  --accent: #dcfce7;
-  --accent-foreground: #1f2937;
-  --border: #e5e5e0;
-  --input: #d9d9d3;
-  --ring: #15803d;
+  --accent: #dfe6d5;
+  --accent-foreground: #344e41;
+  --border: #cbc8ba;
+  --input: #a3b18a;
+  --ring: #588157;
   --radius: 0.875rem;
 
   /* 돈의 색: 받을 돈 초록, 수입 파랑, 지출 빨강 */
-  --receivable: #15803d;
+  --receivable: #3a5a40;
   --income: #1d4ed8;
   --expense: #b91c1c;
   /* 확인 필요 */

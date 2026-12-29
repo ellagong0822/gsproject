@@ -109,7 +109,7 @@ export function CalendarScreen({
                         aria-label={`12월 ${day}일, ${digits(entry.amount)}원${entry.hasReceivable ? ', 받을 돈 있음' : ''}`}
                         className={cn(
                           'flex h-16 min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg border-2 pt-1',
-                          isSelected ? 'border-primary bg-accent' : 'border-transparent hover:bg-muted',
+                          isSelected ? 'border-ring bg-accent' : 'border-transparent hover:bg-muted',
                         )}
                       >
                         {content}

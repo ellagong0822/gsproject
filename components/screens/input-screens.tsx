@@ -223,7 +223,7 @@ export function ManualEntryScreen({ onCancel, onSave }: { onCancel: () => void; 
                 key={c}
                 className={cn(
                   'flex h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
-                  c === category ? 'border-primary bg-accent text-primary' : 'border-input bg-card',
+                  c === category ? 'border-ring bg-accent text-primary' : 'border-input bg-card',
                 )}
               >
                 <input
