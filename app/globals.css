@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* 앱의 모든 색은 여기에서만 정해요. */
+:root {
+  --background: #fafaf8;
+  --foreground: #1f2937;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
+  --primary: #1f2937;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1ee;
+  --secondary-foreground: #1f2937;
+  --muted: #f1f1ee;
+  --muted-foreground: #5f6673;
+  --accent: #f1f1ee;
+  --accent-foreground: #1f2937;
+  --border: #e5e5e0;
+  --input: #d9d9d3;
+  --ring: #1f2937;
+  --radius: 0.875rem;
+
+  /* 받을 돈에만 쓰는 파란색 */
+  --receivable: #2563eb;
+  /* 확인 필요 */
+  --warning: #b45309;
+  --warning-soft: #fdf3e7;
+  /* 입력 오류 */
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+
+  --tabbar-height: 4rem;
+}
+
+@theme inline {
+  --font-sans: 'Pretendard Variable', Pretendard, var(--font-noto-sans-kr), system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-receivable: var(--receivable);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    word-break: keep-all;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  input,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
