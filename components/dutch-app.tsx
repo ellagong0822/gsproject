@@ -69,14 +69,7 @@ export function DutchApp({
           <ResultScreen result={checkResult} onRetry={() => go('1-1')} onSave={() => go('2-1')} />
         )}
         {screen === '1-4' && <AmountAskScreen onRetry={() => go('1-1')} onNext={() => go('1-3-check')} />}
-        {(screen === '1-5' || screen === '1-6') && (
-          <ManualEntryScreen
-            key={screen}
-            overflowed={screen === '1-6'}
-            onCancel={() => go('1-1')}
-            onSave={() => go('2-1')}
-          />
-        )}
+        {screen === '1-5' && <ManualEntryScreen onCancel={() => go('1-1')} onSave={() => go('2-1')} />}
         {isCalendar && (
           <CalendarScreen
             expanded={screen === '2-2' || screen === '2-4'}

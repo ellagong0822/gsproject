@@ -213,7 +213,7 @@ export function PickExpenseSheet({ onCancel, onNext }: { onCancel: () => void; o
             key={x.id}
             className={cn(
               'flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 has-focus-visible:outline-2 has-focus-visible:outline-ring',
-              picked === x.id ? 'border-foreground' : 'border-input',
+              picked === x.id ? 'border-primary bg-accent' : 'border-input',
             )}
           >
             <input
@@ -221,7 +221,7 @@ export function PickExpenseSheet({ onCancel, onNext }: { onCancel: () => void; o
               name="expense"
               checked={picked === x.id}
               onChange={() => setPicked(x.id)}
-              className="size-5 shrink-0 accent-foreground"
+              className="size-5 shrink-0 accent-primary"
             />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-base font-medium">{x.title}</span>

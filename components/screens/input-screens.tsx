@@ -182,18 +182,10 @@ export function AmountAskScreen({ onRetry, onNext }: { onRetry: () => void; onNe
   )
 }
 
-/* 1-5 직접 입력, 1-6 긴 숫자 막기 */
-export function ManualEntryScreen({
-  overflowed = false,
-  onCancel,
-  onSave,
-}: {
-  overflowed?: boolean
-  onCancel: () => void
-  onSave: () => void
-}) {
-  const [amount, setAmount] = useState(overflowed ? '99,999,999' : '')
-  const [tooLong, setTooLong] = useState(overflowed)
+/* 1-5 직접 입력 */
+export function ManualEntryScreen({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) {
+  const [amount, setAmount] = useState('')
+  const [tooLong, setTooLong] = useState(false)
   const [category, setCategory] = useState('식비')
   const [dutch, setDutch] = useState(true)
   const titleId = useId()
@@ -231,7 +223,7 @@ export function ManualEntryScreen({
                 key={c}
                 className={cn(
                   'flex h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
-                  c === category ? 'border-foreground bg-foreground text-background' : 'border-input bg-card',
+                  c === category ? 'border-primary bg-accent text-primary' : 'border-input bg-card',
                 )}
               >
                 <input

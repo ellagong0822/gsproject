@@ -16,7 +16,7 @@ export default function Page() {
 
   return (
     <>
-      <ScreenPreviewMenu value={screen} onChange={(id) => go(id)} />
+      {process.env.NODE_ENV === 'development' && <ScreenPreviewMenu value={screen} onChange={(id) => go(id)} />}
       <DutchApp screen={screen} person={person} go={go} />
     </>
   )

@@ -52,7 +52,7 @@ export function CalendarScreen({
 
       <section aria-label="이번 달 지출" className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">이번 달 지출</p>
-        <Won amount={empty ? 0 : calendarMonth.monthSpend} className="text-4xl font-bold" />
+        <Won amount={empty ? 0 : calendarMonth.monthSpend} className="text-4xl font-bold text-expense" />
         {!empty && (
           <ul className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
             {calendarMonth.categories.map((c) => (
@@ -109,7 +109,7 @@ export function CalendarScreen({
                         aria-label={`12월 ${day}일, ${digits(entry.amount)}원${entry.hasReceivable ? ', 받을 돈 있음' : ''}`}
                         className={cn(
                           'flex h-16 min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg border-2 pt-1',
-                          isSelected ? 'border-foreground' : 'border-transparent hover:bg-muted',
+                          isSelected ? 'border-primary bg-accent' : 'border-transparent hover:bg-muted',
                         )}
                       >
                         {content}

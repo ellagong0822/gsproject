@@ -53,7 +53,7 @@ function BottomTabs({ active, onTab }: { active: Tab; onTab: (tab: Tab) => void 
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   'flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
-                  isActive ? 'text-foreground' : 'text-muted-foreground',
+                  isActive ? 'text-primary' : 'text-muted-foreground',
                 )}
               >
                 <Icon className="size-6" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />

@@ -7,7 +7,6 @@ export const screenList = [
   { id: '1-3-check', label: '1-3 확인 필요 상태' },
   { id: '1-4', label: '1-4 금액 묻기' },
   { id: '1-5', label: '1-5 직접 입력' },
-  { id: '1-6', label: '1-6 긴 숫자 막기' },
   { id: '2-1', label: '2-1 캘린더' },
   { id: '2-2', label: '2-2 날짜 상세' },
   { id: '2-3', label: '2-3 고치기 (오류 상태)' },
