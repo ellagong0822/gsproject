@@ -1,4 +1,5 @@
 import { summarizeShare } from './expense'
+import { formatWon as won } from './format'
 import type { Payment, Share, Won } from './types'
 
 /** 금액은 8자리까지 적을 수 있어요 */
@@ -11,8 +12,6 @@ export type Issue = {
   /** 화면에 보여줄 이유 */
   message: string
 }
-
-const won = (amount: Won) => `${amount.toLocaleString('ko-KR')}원`
 
 /** 결제한 금액이나 수입. 1원부터 8자리까지 */
 export function validateAmount(amount: Won): Issue[] {
