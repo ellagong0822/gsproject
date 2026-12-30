@@ -38,9 +38,14 @@ export function AppFrame({
           tab ? 'bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))]' : 'bottom-0',
         )}
       />
+      {/* 홈 화면 앱에서 시계와 배터리 뒤의 바탕. 화면을 내려도 글자가 겹치지 않아요. 브라우저에서는 높이가 0이에요 */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-30 mx-auto h-[env(safe-area-inset-top)] w-full max-w-[430px] bg-deep"
+      />
       <main
         className={cn(
-          'flex flex-1 flex-col px-5',
+          'flex flex-1 flex-col px-5 pt-[env(safe-area-inset-top)]',
           tab ? 'pb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+var(--forest-height)+1rem)]' : 'pb-[calc(var(--forest-height)+1rem)]',
         )}
       >
