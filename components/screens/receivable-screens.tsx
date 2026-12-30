@@ -107,7 +107,7 @@ export function ReceivableScreen({
                           <AppButton variant="secondary" size="sm" onClick={() => onReceivedOne(item)}>
                             받음
                           </AppButton>
-                          <AppButton variant="secondary" size="sm" onClick={() => onWaive(item)}>
+                          <AppButton variant="ghost" size="sm" className="hover:bg-muted" onClick={() => onWaive(item)}>
                             안 받기로 함
                           </AppButton>
                         </ActionRow>
