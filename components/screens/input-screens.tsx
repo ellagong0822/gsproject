@@ -1,6 +1,7 @@
 'use client'
 
 import { LoaderCircle } from 'lucide-react'
+import Link from 'next/link'
 import { useId, useState } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
 import { ActionRow, AmountField, AppButton, Card, Hero, ScreenHeader, SourceText } from '@/components/app/kit'
@@ -8,6 +9,7 @@ import { TEXT_LIMIT, type UnsupportedReason } from '@/lib/ai/answer'
 import { unsupportedMessages } from '@/lib/ai/messages'
 import { formatDate } from '@/lib/domain/date'
 import type { DateString, Won } from '@/lib/domain/types'
+import { cn } from '@/lib/utils'
 
 /* 1-1 입력, 1-2 정리 중 */
 export function InputScreen({
@@ -77,6 +79,16 @@ export function InputScreen({
           직접 입력하기
         </AppButton>
       </div>
+      {/* 다른 화면으로 가면 적던 글이 사라져서, 비어 있을 때만 보여줘요 */}
+      <Link
+        href="/guestbook"
+        className={cn(
+          'flex min-h-11 items-center self-center px-3 text-sm font-medium underline underline-offset-4',
+          text !== '' && 'invisible',
+        )}
+      >
+        방명록에 한마디 남기기
+      </Link>
       <p role="status" className="sr-only">
         {loading ? '적은 글을 정리하고 있어요.' : ''}
       </p>
