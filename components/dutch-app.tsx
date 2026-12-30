@@ -328,6 +328,7 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
 
         {tab === 'calendar' && editing === null && (
           <CalendarScreen
+            showGuestbook={input.step === 'write' && text === '' && receivedText === ''}
             ledger={ledger}
             today={today}
             month={month}

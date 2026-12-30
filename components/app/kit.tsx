@@ -83,13 +83,13 @@ export function Hero({ children, className }: { children: ReactNode; className?:
   return <div className={cn('-mx-5 rounded-b-3xl bg-deep bg-hero px-5 text-white', className)}>{children}</div>
 }
 
-/** Hero 오른쪽 위의 방명록 버튼. Hero에 relative를 함께 줘야 해요 */
+/** Hero 오른쪽 위에 두는 방명록 버튼 */
 export function GuestbookLink({ className }: { className?: string }) {
   return (
     <Link
       href="/guestbook"
       className={cn(
-        'absolute top-2 right-4 inline-flex h-11 items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-3.5 text-sm font-semibold text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white',
+        'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-3.5 text-sm font-semibold text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white',
         className,
       )}
     >

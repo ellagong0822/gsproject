@@ -3,7 +3,7 @@
 import { LoaderCircle } from 'lucide-react'
 import { useId, useState } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AmountField, AppButton, Card, GuestbookLink, Hero, ScreenHeader, SourceText } from '@/components/app/kit'
+import { ActionRow, AmountField, AppButton, Card, Hero, ScreenHeader, SourceText } from '@/components/app/kit'
 import { TEXT_LIMIT, type UnsupportedReason } from '@/lib/ai/answer'
 import { unsupportedMessages } from '@/lib/ai/messages'
 import { formatDate } from '@/lib/domain/date'
@@ -32,9 +32,7 @@ export function InputScreen({
   const id = useId()
   return (
     <div className="flex flex-col gap-6">
-      <Hero className="relative flex flex-col gap-2 pt-14 pb-7">
-        {/* 다른 화면으로 가면 적던 글이 사라져서, 비어 있을 때만 보여줘요 */}
-        <GuestbookLink className={text === '' ? undefined : 'invisible'} />
+      <Hero className="flex flex-col gap-2 pt-10 pb-7">
         <label htmlFor={id} className="text-2xl font-bold leading-snug text-balance">
           쓴 돈이나 받은 돈을 한 줄로 적어 주세요
         </label>

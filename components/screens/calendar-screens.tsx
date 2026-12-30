@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AppButton, Card, Hero, NeedsCheckNote, Won } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, GuestbookLink, Hero, NeedsCheckNote, Won } from '@/components/app/kit'
 import { isSpecial } from '@/lib/domain/category'
 import { dayOf, formatDate, formatMonth, monthCells, shiftMonth } from '@/lib/domain/date'
 import { summarizeDay } from '@/lib/domain/day'
@@ -31,6 +31,7 @@ type DayActions = {
 
 /* 2-1 캘린더, 2-2 날짜 내역 */
 export function CalendarScreen({
+  showGuestbook,
   ledger,
   today,
   month,
@@ -40,6 +41,8 @@ export function CalendarScreen({
   onSelect,
   ...actions
 }: {
+  /** 적던 내용이 있으면 방명록에 다녀올 때 사라져서 버튼을 숨겨요 */
+  showGuestbook: boolean
   ledger: Ledger
   today: DateString
   month: MonthString
@@ -71,7 +74,7 @@ export function CalendarScreen({
   return (
     <div className="flex flex-col gap-5">
       <Hero className="flex flex-col gap-2 pb-5">
-        <header className="flex h-14 items-center justify-between">
+        <header className="flex h-14 items-center">
           <button
             type="button"
             aria-label="지난달"
@@ -80,17 +83,18 @@ export function CalendarScreen({
           >
             <ChevronLeft className="size-6" aria-hidden="true" />
           </button>
-          <h1 className="text-lg font-semibold" aria-live="polite">
+          <h1 className="min-w-28 text-center text-lg font-semibold whitespace-nowrap" aria-live="polite">
             {formatMonth(month)}
           </h1>
           <button
             type="button"
             aria-label="다음 달"
             onClick={() => onMonth(shiftMonth(month, 1))}
-            className="-mr-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
+            className="flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
           >
             <ChevronRight className="size-6" aria-hidden="true" />
           </button>
+          {showGuestbook && <GuestbookLink className="ml-auto" />}
         </header>
 
         <section aria-label="달 합계" className="-mx-3 flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground">
