@@ -18,12 +18,15 @@ test('10만 원 이상만 만 원 단위로 줄인다', () => {
   expect(formatShort(100_000)).toBe('10만')
   expect(formatShort(123_000)).toBe('12.3만')
   expect(formatShort(1_000_000)).toBe('100만')
-  expect(formatShort(99_999_999)).toBe('9,999.9만')
+  expect(formatShort(12_345_000)).toBe('1,234만')
+  expect(formatShort(99_999_999)).toBe('9,999만')
+  expect(formatShort(199_999_998)).toBe('1.9억')
 })
 
 test('줄일 때 나머지는 버린다', () => {
   expect(formatShort(129_900)).toBe('12.9만')
   expect(formatShort(100_999)).toBe('10만')
+  expect(formatShort(999_999)).toBe('99.9만')
 })
 
 test('날짜 칸의 수입은 +, 지출은 -', () => {

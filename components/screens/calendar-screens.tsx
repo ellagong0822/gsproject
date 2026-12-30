@@ -92,7 +92,7 @@ export function CalendarScreen({
           </button>
         </header>
 
-        <section aria-label="달 합계" className="-mx-2 flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground">
+        <section aria-label="달 합계" className="-mx-3 flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground">
           <dl className="flex flex-col gap-1">
             {rows.map((r) => (
               <div key={r.label} className="flex items-baseline justify-between gap-3">
@@ -115,7 +115,7 @@ export function CalendarScreen({
         </section>
       </Hero>
 
-      <Card className="-mx-2 px-1.5 py-3">
+      <Card className="-mx-3 px-1 py-3">
         <div className="mb-1 grid grid-cols-7 rounded-lg bg-sand" aria-hidden="true">
           {weekdays.map((w) => (
             <span key={w} className="py-1 text-center text-xs font-medium text-muted-foreground">
@@ -175,10 +175,9 @@ function DayCell({
     day.expenses.length > 0 && `지출 ${formatWon(day.expense)}`,
     day.remaining > 0 && '받을 돈 있음',
   ]
-  // -9,999.9만처럼 긴 금액도 폭 360px에서 잘리지 않게 줄여요.
-  const sizeOf = (text: string) => (text.length > 7 ? 'text-[8px]' : 'text-[10px]')
+  // 가장 긴 -9,999만도 폭 360px에서 잘리지 않는 크기예요.
   const amountClass =
-    'w-full overflow-hidden text-center leading-[13px] font-semibold tracking-[-0.04em] whitespace-nowrap tabular-nums'
+    'w-full overflow-hidden text-center text-xs leading-[15px] font-semibold tracking-[-0.05em] whitespace-nowrap tabular-nums'
   const incomeText = formatDayAmount('income', day.income)
   const expenseText = formatDayAmount('expense', day.expense)
   return (
@@ -188,8 +187,8 @@ function DayCell({
       aria-expanded={isSelected}
       aria-label={label.filter(Boolean).join(', ')}
       className={cn(
-        'flex h-[4.75rem] min-w-0 flex-col items-center gap-0.5 rounded-lg border-2 pt-0.5',
-        isSelected ? 'border-ring bg-accent' : 'border-transparent hover:bg-muted',
+        'flex h-[4.75rem] min-w-0 flex-col items-center gap-0.5 rounded-lg pt-1',
+        isSelected ? 'bg-accent inset-ring-2 inset-ring-ring' : 'hover:bg-muted',
       )}
     >
       <span
@@ -201,10 +200,10 @@ function DayCell({
         {dayOf(date)}
       </span>
       {day.incomes.length > 0 && (
-        <span className={cn(sizeOf(incomeText), amountClass, 'text-income')}>{incomeText}</span>
+        <span className={cn(amountClass, 'text-income')}>{incomeText}</span>
       )}
       {day.expenses.length > 0 && (
-        <span className={cn(sizeOf(expenseText), amountClass, 'text-expense')}>{expenseText}</span>
+        <span className={cn(amountClass, 'text-expense')}>{expenseText}</span>
       )}
       {day.remaining > 0 && <span className="size-1.5 shrink-0 rounded-full bg-moss" />}
     </button>

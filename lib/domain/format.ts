@@ -12,10 +12,12 @@ export function formatTotal(amount: Won): string {
   return `${amount > 0 ? '+' : '-'} ${formatWon(Math.abs(amount))}`
 }
 
-/** 10만 원부터는 만 원 단위로 줄이고, 소수 첫째 자리 아래는 버려요. 12.3만 */
+/** 날짜 칸에 들어가게 줄이고, 나머지는 버려요. 29,000 / 12.3만 / 1,234만 / 1.2억 */
 export function formatShort(amount: Won): string {
   if (amount < 100_000) return formatNumber(amount)
-  return `${(Math.floor(amount / 1000) / 10).toLocaleString('ko-KR')}만`
+  if (amount < 1_000_000) return `${formatNumber(Math.floor(amount / 1_000) / 10)}만`
+  if (amount < 100_000_000) return `${formatNumber(Math.floor(amount / 10_000))}만`
+  return `${formatNumber(Math.floor(amount / 10_000_000) / 10)}억`
 }
 
 /** 캘린더 날짜 칸. 수입은 +30만, 지출은 -29,000 */

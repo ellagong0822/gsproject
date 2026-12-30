@@ -220,7 +220,7 @@ export function AmountField({
           }}
           onBlur={() => setOverflowed(false)}
           className={cn(
-            'min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums outline-none placeholder:text-muted-foreground/60',
+            'min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums outline-none placeholder:text-muted-foreground/85',
             size === 'lg' ? 'text-2xl' : 'text-lg',
           )}
         />
@@ -237,7 +237,7 @@ export function AmountField({
 }
 
 export const fieldClass =
-  'h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground/70 focus:border-foreground'
+  'h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground/85 focus:border-foreground'
 
 /** 오늘보다 뒤의 날짜는 고를 수 없어요 (Q9) */
 export function DateField({

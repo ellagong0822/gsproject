@@ -51,7 +51,7 @@ export function InputScreen({
           onChange={(e) => onText(e.target.value)}
           placeholder="예) 지우랑 점심 2만 원 내가 냄. 나눠 내기로 함"
           aria-describedby={`${id}-count`}
-          className="w-full resize-none rounded-2xl border border-input bg-card p-4 text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 focus:border-foreground disabled:bg-muted disabled:text-muted-foreground"
+          className="w-full resize-none rounded-2xl border border-input bg-card p-4 text-base leading-relaxed outline-none placeholder:text-muted-foreground/85 focus:border-foreground disabled:bg-muted disabled:text-muted-foreground"
         />
         <p id={`${id}-count`} className="text-right text-sm tabular-nums">
           {text.length} / {TEXT_LIMIT}
