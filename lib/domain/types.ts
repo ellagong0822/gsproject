@@ -27,7 +27,11 @@ type EntryBase = {
   createdAt: Timestamp
 }
 
-export type Expense = EntryBase & { type: 'expense' }
+export type Expense = EntryBase & {
+  type: 'expense'
+  /** 생활비와 특별지출 중 직접 고른 것. 없으면 항목을 따라가요 (category.ts의 isSpecial) */
+  special?: boolean
+}
 
 export type Income = EntryBase & { type: 'income' }
 
@@ -49,12 +53,21 @@ export type Payment = {
   amount: Won
 }
 
+/** 항목 관리에서 정한 항목 하나 */
+export type CategorySetting = {
+  name: string
+  /** 특별지출로 볼 항목. 수입에서는 쓰지 않아요 */
+  special: boolean
+}
+
 /** 돈에 관한 기록 전체. 계산 함수는 이것만 받아요 */
 export type Ledger = {
   expenses: Expense[]
   incomes: Income[]
   shares: Share[]
   payments: Payment[]
+  /** 항목 관리에서 바꾼 적이 있을 때만 있어요. 없으면 기본 항목을 써요 */
+  categories?: { expense: CategorySetting[]; income: CategorySetting[] }
 }
 
 export type AppState = {

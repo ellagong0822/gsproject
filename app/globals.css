@@ -49,7 +49,20 @@
   --destructive: #9b2c25;
   --destructive-foreground: #ffffff;
 
-  --tabbar-height: 4rem;
+  /* 리포트의 원그래프. 초록 25색 표(circle graph-color palete-refer.png)에서 골랐어요.
+     큰 조각부터 어두운 색과 밝은 색을 번갈아 써서 맞닿은 조각이 구분돼요 */
+  --chart-0: #315d39; /* Holly */
+  --chart-1: #9ec43b; /* Lime */
+  --chart-2: #3c7b50; /* Kelly */
+  --chart-3: #cadc79; /* Kiwi */
+  --chart-4: #6b7842; /* Army */
+  --chart-5: #d1d7bb; /* Cucumber */
+  --chart-rest: #d1d7bb;
+  --chart-ink: #1c2a23;
+  --chart-living: #3f8a4f;
+  --chart-special: #f2c230;
+
+  --tabbar-height: 4.5rem;
   --forest-height: 156px;
 }
 

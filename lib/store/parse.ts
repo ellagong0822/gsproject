@@ -18,6 +18,7 @@ const oneOf =
   (...values: unknown[]): Check =>
   (v) =>
     values.includes(v)
+const optionalBoolean: Check = (v) => v === undefined || typeof v === 'boolean'
 const nullable =
   (check: Check): Check =>
   (v) =>
@@ -44,13 +45,17 @@ const entry = (type: 'expense' | 'income') =>
     createdAt: wholeNumber,
   })
 
+const category = shape({ name: id, special: (v) => typeof v === 'boolean' })
+const categories = shape({ expense: listOf(category), income: listOf(category) })
+
 const storedShape = shape({
   version: oneOf(SCHEMA_VERSION),
   ledger: shape({
-    expenses: listOf(entry('expense')),
+    expenses: listOf((v) => entry('expense')(v) && optionalBoolean((v as { special?: unknown }).special)),
     incomes: listOf(entry('income')),
     shares: listOf(shape({ id, expenseId: id, name: id, amount: wholeNumber, waivedAmount: wholeNumber })),
     payments: listOf(shape({ id, shareId: id, date, amount: positive })),
+    categories: (v) => v === undefined || categories(v),
   }),
   app: shape({ onboardingConfirmedAt: nullable(wholeNumber), eveningNoticeShownOn: nullable(date) }),
 })

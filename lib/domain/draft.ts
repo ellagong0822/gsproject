@@ -24,6 +24,8 @@ export type Draft = {
   amount: Won | null
   date: DateString
   category: string | null
+  /** 특별지출인지 직접 고른 값. null이면 항목을 따라가요 */
+  special: boolean | null
   memo: string
   split: boolean
   people: DraftPerson[]
@@ -38,6 +40,7 @@ export function createDraft(date: DateString, values: Partial<Draft> = {}): Draf
     amount: null,
     date,
     category: null,
+    special: null,
     memo: '',
     split: false,
     people: [],
@@ -55,6 +58,7 @@ export function draftFromEntry(ledger: Ledger, entry: Expense | Income): Draft {
     amount: entry.amount,
     date: entry.date,
     category: entry.category,
+    special: entry.type === 'expense' ? (entry.special ?? null) : null,
     memo: entry.memo,
     split: shares.length > 0,
     people: shares.map((s) => ({ shareId: s.id, name: s.name, amount: s.amount, fixed: true })),
@@ -80,7 +84,7 @@ function resplit(draft: Draft): Draft {
 export const setAmount = (draft: Draft, amount: Won | null) => resplit({ ...draft, amount })
 
 export function setType(draft: Draft, type: Draft['type']): Draft {
-  return type === draft.type ? draft : { ...draft, type, category: null, split: false, needsCheck: [] }
+  return type === draft.type ? draft : { ...draft, type, category: null, special: null, split: false, needsCheck: [] }
 }
 
 export const confirmCheck = (draft: Draft, reason: CheckReason): Draft => ({

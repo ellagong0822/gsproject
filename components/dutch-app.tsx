@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppFrame, type Tab } from '@/components/app/app-frame'
 import { CalendarScreen, DeleteSheet, type Entry } from '@/components/screens/calendar-screens'
+import { CategoryScreen, CategorySheet } from '@/components/screens/category-screen'
 import { EntryForm, type FormMode } from '@/components/screens/entry-form'
 import {
   AmountAskScreen,
@@ -13,23 +14,28 @@ import {
 } from '@/components/screens/input-screens'
 import { EveningSheet, OnboardingScreen, UnavailableScreen, UnreadableScreen } from '@/components/screens/notices'
 import { ReceivableScreen, WaiveSheet } from '@/components/screens/receivable-screens'
+import { ReportScreen } from '@/components/screens/report-screen'
 import { SettleFlow, type SettleStart } from '@/components/screens/settle-flow'
 import type { EntryAnswer, UnsupportedReason } from '@/lib/ai/answer'
 import { parseText } from '@/lib/ai/client'
 import { nextStep, type NextStep } from '@/lib/ai/next-step'
+import { FALLBACK_CATEGORY, type EntryType } from '@/lib/domain/category'
 import { monthOf } from '@/lib/domain/date'
 import { createDraft, draftFromEntry, type Draft } from '@/lib/domain/draft'
 import { summarizeMonth, type MonthString } from '@/lib/domain/month'
 import { moodOf } from '@/lib/domain/mood'
 import { listReceivables, type OpenShare } from '@/lib/domain/settle'
-import type { DateString, Ledger, StoredData, Won } from '@/lib/domain/types'
+import type { CategorySetting, DateString, Ledger, StoredData, Won } from '@/lib/domain/types'
 import {
+  addCategory,
   addPayments,
   cancelPayment,
   cancelWaive,
   confirmChecks,
   deleteEntry,
+  removeCategory,
   saveDraft,
+  updateCategory,
   waiveShare,
 } from '@/lib/store/actions'
 import { ledgerStore } from '@/lib/store/ledger-store'
@@ -52,6 +58,7 @@ type Sheet =
   | { kind: 'waive'; item: OpenShare }
   | { kind: 'settle'; start: SettleStart }
   | { kind: 'ask-settle'; answer: EntryAnswer; names: string[] }
+  | { kind: 'category'; type: EntryType; setting: CategorySetting }
   | { kind: 'new-category'; draft: Draft; name: string }
 
 export function DutchApp() {
@@ -111,8 +118,8 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
   const receivables = listReceivables(ledger)
   const totalReceivable = receivables.reduce((sum, r) => sum + r.total, 0)
 
-  // 숲의 분위기: 캘린더에서는 보고 있는 달, 다른 탭에서는 이번 달의 합계를 따라가요
-  const mood = moodOf(summarizeMonth(ledger, tab === 'calendar' ? month : monthOf(today)).total)
+  // 숲의 분위기: 캘린더와 리포트에서는 보고 있는 달, 다른 탭에서는 이번 달의 합계를 따라가요
+  const mood = moodOf(summarizeMonth(ledger, tab === 'calendar' || tab === 'report' ? month : monthOf(today)).total)
   useEffect(() => {
     document.documentElement.dataset.mood = mood
     return () => {
@@ -125,6 +132,20 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
     const result = ledgerStore.update((d) => ({ ...d, ledger: action(d.ledger) }))
     setError(result.ok ? null : result.message)
     return result.ok
+  }
+
+  /** 항목을 바꿔요. 이유는 그 자리에서 보여주도록 돌려줘요. 바꿨으면 null */
+  const changeCategory = (action: (ledger: Ledger) => Ledger): string | null => {
+    const result = ledgerStore.update((d) => ({ ...d, ledger: action(d.ledger) }))
+    return result.ok ? null : result.message
+  }
+
+  /** 적던 칸에 없어진 항목이 남아 다시 생기지 않게 해요 */
+  const replaceInDrafts = (type: EntryType, before: string, after: string) => {
+    const replace = (draft: Draft): Draft =>
+      draft.type === type && draft.category === before ? { ...draft, category: after } : draft
+    setInput((prev) => (prev.step === 'form' ? { ...prev, draft: replace(prev.draft) } : prev))
+    setEditing((prev) => prev && replace(prev))
   }
 
   const setApp = (values: Partial<StoredData['app']>) => {
@@ -354,6 +375,26 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
           />
         )}
 
+        {tab === 'report' && (
+          <ReportScreen
+            ledger={ledger}
+            today={today}
+            month={month}
+            onMonth={(next) => {
+              setMonth(next)
+              setSelected(null)
+            }}
+          />
+        )}
+
+        {tab === 'category' && (
+          <CategoryScreen
+            ledger={ledger}
+            onAdd={(type, name) => changeCategory((l) => addCategory(l, type, name))}
+            onOpen={(type, setting) => setSheet({ kind: 'category', type, setting })}
+          />
+        )}
+
         {tab === 'receivable' && (
           <ReceivableScreen
             receivables={receivables}
@@ -421,13 +462,35 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
           }}
         />
       )}
+      {sheet?.kind === 'category' && (
+        <CategorySheet
+          ledger={ledger}
+          type={sheet.type}
+          setting={sheet.setting}
+          onClose={() => setSheet(null)}
+          onSave={(next) => {
+            const message = changeCategory((l) => updateCategory(l, sheet.type, sheet.setting.name, next))
+            if (message !== null) return message
+            replaceInDrafts(sheet.type, sheet.setting.name, next.name.trim())
+            setSheet(null)
+            return null
+          }}
+          onRemove={(moveTo) => {
+            const message = changeCategory((l) => removeCategory(l, sheet.type, sheet.setting.name, moveTo))
+            if (message !== null) return message
+            replaceInDrafts(sheet.type, sheet.setting.name, moveTo)
+            setSheet(null)
+            return null
+          }}
+        />
+      )}
       {sheet?.kind === 'new-category' && (
         <NewCategorySheet
           name={sheet.name}
           onClose={() => setSheet(null)}
           onCreate={() => openForm('result', { ...sheet.draft, category: sheet.name })}
           onExisting={() =>
-            openForm('result', { ...sheet.draft, category: sheet.draft.type === 'expense' ? '기타' : '기타 수입' })
+            openForm('result', { ...sheet.draft, category: FALLBACK_CATEGORY[sheet.draft.type] })
           }
         />
       )}
@@ -463,7 +526,7 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
               createDraft(sheet.start.date, {
                 type: 'income',
                 amount,
-                category: '기타 수입',
+                category: FALLBACK_CATEGORY.income,
                 sourceText: (fromInput ? text : receivedText).trim(),
               }),
             )

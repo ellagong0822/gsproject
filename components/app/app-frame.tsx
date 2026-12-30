@@ -1,15 +1,17 @@
 'use client'
 
-import { CalendarDays, HandCoins, PenLine } from 'lucide-react'
+import { CalendarDays, ChartPie, HandCoins, PenLine, Tags } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export type Tab = 'input' | 'calendar' | 'receivable'
+export type Tab = 'input' | 'calendar' | 'report' | 'receivable' | 'category'
 
 const tabs: { id: Tab; label: string; icon: typeof PenLine }[] = [
+  { id: 'report', label: '리포트', icon: ChartPie },
   { id: 'input', label: '입력', icon: PenLine },
   { id: 'calendar', label: '캘린더', icon: CalendarDays },
   { id: 'receivable', label: '받을 돈', icon: HandCoins },
+  { id: 'category', label: '항목', icon: Tags },
 ]
 
 export function AppFrame({
@@ -49,15 +51,19 @@ export function AppFrame({
   )
 }
 
+/** 가운데에 크게 보여주는 탭. 저장 칸을 가리지 않게 탭 높이 안에서만 키워요 */
+const MAIN_TAB: Tab = 'calendar'
+
 function BottomTabs({ active, onTab }: { active: Tab; onTab: (tab: Tab) => void }) {
   return (
     <nav
       aria-label="메뉴"
       className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] bg-deep pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="grid h-[var(--tabbar-height)] grid-cols-3">
+      <ul className="grid h-[var(--tabbar-height)] grid-cols-5">
         {tabs.map(({ id, label, icon: Icon }) => {
           const isActive = id === active
+          const isMain = id === MAIN_TAB
           return (
             <li key={id} className="flex">
               <button
@@ -65,12 +71,19 @@ function BottomTabs({ active, onTab }: { active: Tab; onTab: (tab: Tab) => void 
                 onClick={() => onTab(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex flex-1 flex-col items-center justify-center gap-0.5 text-xs',
-                  isActive ? 'font-bold text-white' : 'font-medium text-sand',
+                  'flex flex-1 flex-col items-center justify-center gap-0.5',
+                  isMain ? 'text-sm leading-[18px]' : 'text-xs',
+                  isActive ? 'font-bold text-white' : isMain ? 'font-semibold text-white' : 'font-medium text-sand',
                 )}
               >
-                <span className={cn('flex h-8 w-14 items-center justify-center rounded-full', isActive && 'bg-sage text-deep')}>
-                  <Icon className="size-6" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                <span
+                  className={cn(
+                    'flex items-center justify-center rounded-full',
+                    isMain ? 'size-11' : 'h-8 w-14',
+                    isActive ? 'bg-sage text-deep' : isMain && 'bg-moss text-white',
+                  )}
+                >
+                  <Icon className={isMain ? 'size-7' : 'size-6'} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
                 </span>
                 {label}
               </button>

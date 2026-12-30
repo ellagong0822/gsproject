@@ -1,0 +1,14 @@
+# CLI로 배포할 때 올리지 않을 파일
+.env*
+.git
+.next
+.vercel
+node_modules
+*.tsbuildinfo
+
+# 빌드에 필요 없는 문서와 참고 자료
+/docs
+/korail.md
+/color palet-reference.jpg
+/forest-reference.webp
+/circle graph-color palete-refer.png

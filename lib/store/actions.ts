@@ -1,7 +1,8 @@
-import { activePeople, draftIssues, settledOf, type Draft } from '@/lib/domain/draft'
+import { FALLBACK_CATEGORY, categorySettings, isSpecial, listCategories, type EntryType } from '@/lib/domain/category'
+import { activePeople, draftIssues, resolveCategoryName, settledOf, type Draft } from '@/lib/domain/draft'
 import { summarizeShare } from '@/lib/domain/expense'
 import type { Allocation } from '@/lib/domain/settle'
-import type { DateString, Expense, Income, Ledger, Share } from '@/lib/domain/types'
+import type { CategorySetting, DateString, Expense, Income, Ledger, Share } from '@/lib/domain/types'
 
 // 기록을 바꾸는 동작. 원래 기록은 그대로 두고 새 기록을 돌려줘요.
 
@@ -56,7 +57,11 @@ export function saveDraft(ledger: Ledger, draft: Draft, { today, now, newId }: A
   }))
   return {
     ...ledger,
-    expenses: put(ledger.expenses, { ...base, type: 'expense' }),
+    expenses: put(ledger.expenses, {
+      ...base,
+      type: 'expense',
+      ...(draft.special === null ? {} : { special: draft.special }),
+    }),
     shares: [...ledger.shares.filter((s) => s.expenseId !== base.id), ...shares],
   }
 }
@@ -65,6 +70,7 @@ export function saveDraft(ledger: Ledger, draft: Draft, { today, now, newId }: A
 export function deleteEntry(ledger: Ledger, id: string): Ledger {
   const shareIds = new Set(ledger.shares.filter((s) => s.expenseId === id).map((s) => s.id))
   return {
+    ...ledger,
     expenses: ledger.expenses.filter((e) => e.id !== id),
     incomes: ledger.incomes.filter((i) => i.id !== id),
     shares: ledger.shares.filter((s) => s.expenseId !== id),
@@ -118,4 +124,66 @@ export const cancelWaive = (ledger: Ledger, shareId: string): Ledger => ({
 export function confirmChecks(ledger: Ledger, id: string): Ledger {
   const clear = <T extends Expense | Income>(list: T[]) => list.map((e) => (e.id === id ? { ...e, needsCheck: [] } : e))
   return { ...ledger, expenses: clear(ledger.expenses), incomes: clear(ledger.incomes) }
+}
+
+/** 항목 관리에서 처음 바꿀 때, 지금 보이는 항목을 그대로 저장한 뒤 바꿔요 */
+const withCategories = (
+  ledger: Ledger,
+  type: EntryType,
+  change: (list: CategorySetting[]) => CategorySetting[],
+): Ledger => {
+  const categories = { expense: categorySettings(ledger, 'expense'), income: categorySettings(ledger, 'income') }
+  return { ...ledger, categories: { ...categories, [type]: change(categories[type]) } }
+}
+
+const moveEntries = (ledger: Ledger, type: EntryType, change: <T extends Expense | Income>(entry: T) => T): Ledger =>
+  type === 'expense'
+    ? { ...ledger, expenses: ledger.expenses.map(change) }
+    : { ...ledger, incomes: ledger.incomes.map(change) }
+
+function newCategoryName(input: string, existing: string[]): string {
+  const result = resolveCategoryName(input, existing)
+  if (!result.ok) throw new ActionError(result.message)
+  if (existing.includes(result.name)) throw new ActionError(`'${result.name}' 항목이 이미 있어요.`)
+  return result.name
+}
+
+export function addCategory(ledger: Ledger, type: EntryType, input: string): Ledger {
+  const name = newCategoryName(input, listCategories(ledger, type))
+  return withCategories(ledger, type, (list) => {
+    // "기타"는 늘 마지막에 둬요.
+    const last = list.findIndex((c) => c.name === FALLBACK_CATEGORY[type])
+    const at = last === list.length - 1 ? last : list.length
+    return [...list.slice(0, at), { name, special: false }, ...list.slice(at)]
+  })
+}
+
+/** 이름을 바꾸면 그 항목으로 적은 기록도 함께 바뀌어요 */
+export function updateCategory(ledger: Ledger, type: EntryType, before: string, next: CategorySetting): Ledger {
+  const names = listCategories(ledger, type)
+  if (!names.includes(before)) throw new ActionError(GONE)
+  const renamed = next.name.trim() !== before
+  if (renamed && before === FALLBACK_CATEGORY[type]) throw new ActionError(`'${before}' 이름은 바꿀 수 없어요.`)
+  const name = renamed ? newCategoryName(next.name, names.filter((n) => n !== before)) : before
+
+  const saved = withCategories(ledger, type, (list) =>
+    list.map((c) => (c.name === before ? { name, special: type === 'expense' && next.special } : c)),
+  )
+  return renamed ? moveEntries(saved, type, (e) => (e.category === before ? { ...e, category: name } : e)) : saved
+}
+
+/** 그 항목으로 적은 기록은 지우지 않고 다른 항목으로 옮겨요. 생활비와 특별지출의 구분은 그대로 남아요 */
+export function removeCategory(ledger: Ledger, type: EntryType, name: string, moveTo: string): Ledger {
+  const names = listCategories(ledger, type)
+  if (name === FALLBACK_CATEGORY[type]) throw new ActionError(`'${name}' 항목은 지울 수 없어요.`)
+  if (!names.includes(name) || !names.includes(moveTo) || name === moveTo) throw new ActionError(GONE)
+
+  const saved = withCategories(ledger, type, (list) => list.filter((c) => c.name !== name))
+  return moveEntries(saved, type, (e) => {
+    if (e.category !== name) return e
+    const moved = { ...e, category: moveTo }
+    if (e.type === 'income') return moved
+    const special = isSpecial(e, ledger)
+    return special === isSpecial(moved, saved) ? moved : { ...moved, special }
+  })
 }

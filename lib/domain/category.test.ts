@@ -2,10 +2,10 @@ import { expect, test } from 'vitest'
 import { listCategories } from '@/lib/domain/category'
 import { emptyLedger, makeExpense, makeIncome } from '@/lib/domain/fixtures'
 
-const expenseDefaults = ['식비', '카페·간식', '교통', '쇼핑', '문화·여가', '생활', '기타']
+const expenseDefaults = ['식비', '카페·간식', '교통', '쇼핑', '문화·여가', '생활', '경조사', '기타']
 const incomeDefaults = ['용돈', '알바비', '기타 수입']
 
-test('기록이 없어도 기본 항목은 지출 7개, 수입 3개다', () => {
+test('기록이 없어도 기본 항목은 지출 8개, 수입 3개다', () => {
   expect(listCategories(emptyLedger(), 'expense')).toEqual(expenseDefaults)
   expect(listCategories(emptyLedger(), 'income')).toEqual(incomeDefaults)
 })

@@ -19,7 +19,7 @@ import {
   Won,
   fieldClass,
 } from '@/components/app/kit'
-import { listCategories } from '@/lib/domain/category'
+import { isSpecial, listCategories } from '@/lib/domain/category'
 import {
   MAX_CATEGORY_LENGTH,
   addPerson,
@@ -133,6 +133,17 @@ export function EntryForm({
             draft.needsCheck.includes('category') ? () => onChange(confirmCheck(draft, 'category')) : undefined
           }
         />
+        {!isIncome && (
+          <Segmented
+            label="지출 구분"
+            value={isSpecial(draft, ledger) ? 'special' : 'living'}
+            options={[
+              { value: 'living', label: '생활비' },
+              { value: 'special', label: '특별지출' },
+            ]}
+            onChange={(v) => onChange({ ...draft, special: v === 'special' })}
+          />
+        )}
         <div className="flex flex-col gap-1.5">
           <label htmlFor={memoId} className="text-sm font-medium text-muted-foreground">
             메모
@@ -353,7 +364,7 @@ function AddPerson({ onAdd }: { onAdd: (name: string) => string | null }) {
 }
 
 /** 이름 하나를 적어 넣는 칸. onAdd는 넣지 못한 이유를 돌려줘요 */
-function InlineAdd({
+export function InlineAdd({
   label,
   placeholder,
   maxLength,

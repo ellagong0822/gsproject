@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
 import { ActionRow, AppButton, Card, Hero, NeedsCheckNote, Won } from '@/components/app/kit'
+import { isSpecial } from '@/lib/domain/category'
 import { dayOf, formatDate, formatMonth, monthCells, shiftMonth } from '@/lib/domain/date'
 import { summarizeDay } from '@/lib/domain/day'
 import { summarizeExpense } from '@/lib/domain/expense'
@@ -327,7 +328,7 @@ function ExpenseDetail({
     <article className="flex flex-col gap-3 border-t border-border pt-3">
       <EntryHeading title={expense.memo ? `${expense.memo} (${expense.category})` : expense.category} amount={summary.currentSpend} />
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">결제한 금액</span>
+        <span className="text-muted-foreground">결제한 금액{isSpecial(expense, ledger) && ' · 특별지출'}</span>
         <Won amount={expense.amount} className="font-medium" />
       </div>
       {payments.length > 0 && (
