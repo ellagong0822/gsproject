@@ -1,34 +1,71 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AmountField, AppButton, Card, EmptyState, FieldError, ScreenHeader, Won } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, NeedsCheckNote, Won } from '@/components/app/kit'
+import { dayOf, formatDate, formatMonth, monthCells, shiftMonth } from '@/lib/domain/date'
+import { summarizeDay } from '@/lib/domain/day'
+import { summarizeExpense } from '@/lib/domain/expense'
+import { formatDayAmount, formatTotal, formatWon } from '@/lib/domain/format'
+import { summarizeMonth, type MonthString } from '@/lib/domain/month'
+import type { CheckReason, DateString, Expense, Income, Ledger } from '@/lib/domain/types'
 import { cn } from '@/lib/utils'
-import { calendarMonth, digits, editExpense, expenseDetail, today, weekdays } from '@/lib/sample-data'
 
-/* 2-1 캘린더, 2-2 날짜 상세, 빈 화면 */
+export type Entry = Expense | Income
+
+const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+
+/** 메모가 비어 있으면 항목 이름으로 불러요 */
+export const entryTitle = (entry: Entry) => entry.memo || entry.category
+
+type DayActions = {
+  onWrite: (date: DateString) => void
+  onEdit: (entry: Entry) => void
+  onDelete: (entry: Entry) => void
+  onCancelPayment: (paymentId: string) => void
+  onCancelWaive: (shareId: string) => void
+  onConfirmChecks: (entryId: string) => void
+}
+
+/* 2-1 캘린더, 2-2 날짜 내역 */
 export function CalendarScreen({
-  expanded,
-  empty = false,
-  onToggleDay,
-  onEdit,
-  onDelete,
-  onWrite,
+  ledger,
+  today,
+  month,
+  selected,
+  scrollToDetail,
+  onMonth,
+  onSelect,
+  ...actions
 }: {
-  expanded: boolean
-  empty?: boolean
-  onToggleDay: () => void
-  onEdit: () => void
-  onDelete: () => void
-  onWrite: () => void
-}) {
-  const entries = empty ? {} : calendarMonth.entries
-  const cells: (number | null)[] = [
-    ...Array.from({ length: calendarMonth.firstWeekday }, () => null),
-    ...Array.from({ length: calendarMonth.days }, (_, i) => i + 1),
+  ledger: Ledger
+  today: DateString
+  month: MonthString
+  selected: DateString | null
+  /** 저장한 직후에는 펼친 내역이 보이게 내려가요 */
+  scrollToDetail: boolean
+  onMonth: (month: MonthString) => void
+  onSelect: (date: DateString | null) => void
+} & DayActions) {
+  const summary = summarizeMonth(ledger, month)
+  const hasExpense = ledger.expenses.some((e) => e.date.startsWith(`${month}-`))
+  const cells = monthCells(month)
+  const detailRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (scrollToDetail) detailRef.current?.scrollIntoView({ block: 'start' })
+  }, [scrollToDetail, selected])
+
+  const rows = [
+    { label: '수입', text: formatWon(summary.income), className: 'text-income' },
+    { label: '지출', text: formatWon(summary.expense), className: 'text-expense' },
+    {
+      label: '합계',
+      text: formatTotal(summary.total),
+      className: summary.total > 0 ? 'text-income' : summary.total < 0 ? 'text-expense' : '',
+    },
   ]
-  while (cells.length % 7 !== 0) cells.push(null)
 
   return (
     <div className="flex flex-col gap-5">
@@ -36,287 +73,346 @@ export function CalendarScreen({
         <button
           type="button"
           aria-label="지난달"
+          onClick={() => onMonth(shiftMonth(month, -1))}
           className="-ml-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
         >
           <ChevronLeft className="size-6" aria-hidden="true" />
         </button>
-        <h1 className="text-lg font-semibold">{calendarMonth.label}</h1>
+        <h1 className="text-lg font-semibold" aria-live="polite">
+          {formatMonth(month)}
+        </h1>
         <button
           type="button"
           aria-label="다음 달"
+          onClick={() => onMonth(shiftMonth(month, 1))}
           className="-mr-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
         >
           <ChevronRight className="size-6" aria-hidden="true" />
         </button>
       </header>
 
-      <section aria-label="이번 달 지출" className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">이번 달 지출</p>
-        <Won amount={empty ? 0 : calendarMonth.monthSpend} className="text-4xl font-bold text-expense" />
-        {!empty && (
-          <ul className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-            {calendarMonth.categories.map((c) => (
-              <li key={c.name}>
-                {c.name} <Won amount={c.amount} className="font-medium text-foreground" />
+      <section aria-label="달 합계" className="flex flex-col gap-3">
+        <dl className="flex flex-col gap-1">
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-baseline justify-between gap-3">
+              <dt className="text-base text-muted-foreground">{r.label}</dt>
+              <dd className={cn('text-2xl font-bold whitespace-nowrap tabular-nums', r.className)}>{r.text}</dd>
+            </div>
+          ))}
+        </dl>
+        {hasExpense ? (
+          <ul aria-label="항목별 지출" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {summary.expenseByCategory.map((c) => (
+              <li key={c.category}>
+                {c.category} <Won amount={c.amount} className="font-medium text-foreground" />
               </li>
             ))}
           </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">아직 적은 지출이 없어요</p>
         )}
       </section>
 
       <Card className="-mx-2 px-1.5 py-3">
-        <div role="grid" aria-label={`${calendarMonth.label} 달력`} className="flex flex-col gap-1">
-          <div role="row" className="grid grid-cols-7">
-            {weekdays.map((w) => (
-              <span key={w} role="columnheader" className="py-1 text-center text-xs font-medium text-muted-foreground">
-                {w}
-              </span>
-            ))}
-          </div>
-          {Array.from({ length: cells.length / 7 }, (_, row) => (
-            <div key={row} role="row" className="grid grid-cols-7">
-              {cells.slice(row * 7, row * 7 + 7).map((day, i) => {
-                if (!day) return <span key={`blank-${row}-${i}`} role="gridcell" />
-                const entry = entries[day]
-                const isToday = day === today.day
-                const isSelected = expanded && Boolean(entry)
-                const content = (
-                  <>
-                    <span
-                      className={cn(
-                        'flex size-7 items-center justify-center rounded-full text-sm tabular-nums',
-                        isToday && 'bg-foreground font-semibold text-background',
-                      )}
-                    >
-                      {day}
-                    </span>
-                    <span className="h-3.5 w-full overflow-hidden text-center text-[11px] leading-[14px] font-semibold tracking-[-0.04em] whitespace-nowrap tabular-nums">
-                      {entry ? digits(entry.amount) : ''}
-                    </span>
-                    <span
-                      className={cn('size-1.5 rounded-full', entry?.hasReceivable ? 'bg-receivable' : 'bg-transparent')}
-                      aria-hidden="true"
-                    />
-                  </>
-                )
-                return (
-                  <span key={day} role="gridcell" className="flex min-w-0">
-                    {entry ? (
-                      <button
-                        type="button"
-                        onClick={onToggleDay}
-                        aria-expanded={expanded}
-                        aria-label={`12월 ${day}일, ${digits(entry.amount)}원${entry.hasReceivable ? ', 받을 돈 있음' : ''}`}
-                        className={cn(
-                          'flex h-16 min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg border-2 pt-1',
-                          isSelected ? 'border-ring bg-accent' : 'border-transparent hover:bg-muted',
-                        )}
-                      >
-                        {content}
-                      </button>
-                    ) : (
-                      <span className="flex h-16 min-w-0 flex-1 flex-col items-center gap-0.5 border-2 border-transparent pt-1">
-                        {content}
-                      </span>
-                    )}
-                  </span>
-                )
-              })}
-            </div>
+        <div className="grid grid-cols-7" aria-hidden="true">
+          {weekdays.map((w) => (
+            <span key={w} className="py-1 text-center text-xs font-medium text-muted-foreground">
+              {w}
+            </span>
           ))}
         </div>
-        {!empty && (
-          <p className="mt-2 flex items-center justify-end gap-1.5 px-2 text-xs text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-receivable" aria-hidden="true" />
-            받을 돈 있음
-          </p>
-        )}
+        <div className="grid grid-cols-7 gap-y-1">
+          {cells.map((date, i) =>
+            date ? (
+              <DayCell
+                key={date}
+                date={date}
+                ledger={ledger}
+                isToday={date === today}
+                isSelected={date === selected}
+                onClick={() => onSelect(date === selected ? null : date)}
+              />
+            ) : (
+              <span key={`blank-${i}`} />
+            ),
+          )}
+        </div>
+        <p className="mt-2 flex items-center justify-end gap-1.5 px-2 text-xs text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-receivable" aria-hidden="true" />
+          받을 돈 있음
+        </p>
       </Card>
 
-      {empty && (
-        <EmptyState
-          icon={<ReceiptText className="size-6" aria-hidden="true" />}
-          title="아직 적은 지출이 없어요"
-          description="입력 탭에서 오늘 쓴 돈을 한 줄로 적어 보세요."
-          action={
-            <AppButton onClick={onWrite} className="mt-1 w-full">
-              지출 적기
-            </AppButton>
-          }
-        />
+      {selected && (
+        <div ref={detailRef} className="scroll-mt-4">
+          <DayDetail key={selected} date={selected} ledger={ledger} today={today} {...actions} />
+        </div>
       )}
-
-      {expanded && !empty && <DayDetail onEdit={onEdit} onDelete={onDelete} />}
     </div>
   )
 }
 
-function DayDetail({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
-  const d = expenseDetail
+function DayCell({
+  date,
+  ledger,
+  isToday,
+  isSelected,
+  onClick,
+}: {
+  date: DateString
+  ledger: Ledger
+  isToday: boolean
+  isSelected: boolean
+  onClick: () => void
+}) {
+  const day = summarizeDay(ledger, date)
+  const label = [
+    formatDate(date),
+    isToday && '오늘',
+    day.incomes.length > 0 && `수입 ${formatWon(day.income)}`,
+    day.expenses.length > 0 && `지출 ${formatWon(day.expense)}`,
+    day.remaining > 0 && '받을 돈 있음',
+  ]
+  // -9,999.9만처럼 긴 금액도 폭 360px에서 잘리지 않게 줄여요.
+  const sizeOf = (text: string) => (text.length > 7 ? 'text-[8px]' : 'text-[10px]')
+  const amountClass =
+    'w-full overflow-hidden text-center leading-[13px] font-semibold tracking-[-0.04em] whitespace-nowrap tabular-nums'
+  const incomeText = formatDayAmount('income', day.income)
+  const expenseText = formatDayAmount('expense', day.expense)
   return (
-    <Card className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-sm text-muted-foreground">{d.dateLabel}</p>
-        <h2 className="text-lg font-semibold">
-          {d.title} <span className="text-base font-normal text-muted-foreground">({d.category})</span>
-        </h2>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={isSelected}
+      aria-label={label.filter(Boolean).join(', ')}
+      className={cn(
+        'flex h-[4.75rem] min-w-0 flex-col items-center gap-0.5 rounded-lg border-2 pt-0.5',
+        isSelected ? 'border-ring bg-accent' : 'border-transparent hover:bg-muted',
+      )}
+    >
+      <span
+        className={cn(
+          'flex size-7 shrink-0 items-center justify-center rounded-full text-sm tabular-nums',
+          isToday && 'bg-foreground font-semibold text-background',
+        )}
+      >
+        {dayOf(date)}
+      </span>
+      {day.incomes.length > 0 && (
+        <span className={cn(sizeOf(incomeText), amountClass, 'text-income')}>{incomeText}</span>
+      )}
+      {day.expenses.length > 0 && (
+        <span className={cn(sizeOf(expenseText), amountClass, 'text-expense')}>{expenseText}</span>
+      )}
+      {day.remaining > 0 && <span className="size-1.5 shrink-0 rounded-full bg-receivable" />}
+    </button>
+  )
+}
+
+function DayDetail({
+  date,
+  ledger,
+  today,
+  onWrite,
+  onEdit,
+  onDelete,
+  onCancelPayment,
+  onCancelWaive,
+  onConfirmChecks,
+}: { date: DateString; ledger: Ledger; today: DateString } & DayActions) {
+  const day = summarizeDay(ledger, date)
+  const isFuture = date > today
+  const isEmpty = day.incomes.length + day.expenses.length === 0
+  const common = { onEdit, onDelete, onConfirmChecks }
+
+  return (
+    <Card className="flex flex-col gap-4 animate-in fade-in">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="text-lg font-semibold">{formatDate(date)}</h2>
+        <p className="flex flex-wrap justify-end gap-x-3 text-lg font-bold tabular-nums">
+          {day.income > 0 && <span className="text-income">+{formatWon(day.income)}</span>}
+          {day.expense > 0 && <span className="text-expense">-{formatWon(day.expense)}</span>}
+          {day.income === 0 && day.expense === 0 && <span>0원</span>}
+        </p>
       </div>
-      <dl className="flex flex-col gap-1">
-        <dt className="text-sm text-muted-foreground">지금 지출</dt>
-        <dd>
-          <Won amount={d.currentSpend} className="text-3xl font-bold" />
-        </dd>
-        <div className="mt-1 flex items-center justify-between gap-3 text-sm">
-          <dt className="text-muted-foreground">결제한 금액</dt>
-          <dd>
-            <Won amount={d.paid} className="font-medium" />
-          </dd>
-        </div>
-      </dl>
-
-      <section className="flex flex-col gap-1 border-t border-border pt-3">
-        <h3 className="text-sm font-semibold">받은 돈</h3>
-        <ul>
-          {d.received.map((r) => (
-            <li key={r.name} className="flex min-h-11 items-center gap-2">
-              <span className="font-medium">{r.name}</span>
-              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{r.date}</span>
-              <Won amount={r.amount} className="font-semibold" />
-              <AppButton variant="secondary" size="sm" aria-label={`${r.name} 받은 돈 취소`}>
-                취소
-              </AppButton>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-1 border-t border-border pt-3">
-        <h3 className="text-sm font-semibold">남은 받을 돈</h3>
-        <ul>
-          {d.remaining.map((r) => (
-            <li key={r.name} className="flex min-h-11 items-center justify-between gap-2">
-              <span className="font-medium">{r.name}</span>
-              <Won amount={r.amount} className="font-semibold text-receivable" />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <ActionRow>
-        <AppButton variant="secondary" onClick={onDelete}>
-          지우기
+      {isEmpty && <p className="text-base text-muted-foreground">아직 적은 내용이 없어요</p>}
+      {day.incomes.map((income) => (
+        <article key={income.id} className="flex flex-col gap-3 border-t border-border pt-3">
+          <EntryHeading title={`${entryTitle(income)} (수입)`} amount={income.amount} />
+          {income.memo && income.memo !== income.category && (
+            <p className="text-sm text-muted-foreground">항목 {income.category}</p>
+          )}
+          <EntryFooter entry={income} {...common} />
+        </article>
+      ))}
+      {day.expenses.map((expense) => (
+        <ExpenseDetail
+          key={expense.id}
+          expense={expense}
+          ledger={ledger}
+          onCancelPayment={onCancelPayment}
+          onCancelWaive={onCancelWaive}
+          {...common}
+        />
+      ))}
+      <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+        <AppButton variant="secondary" disabled={isFuture} onClick={() => onWrite(date)}>
+          <Plus className="size-5" aria-hidden="true" />
+          적기
         </AppButton>
-        <AppButton onClick={onEdit}>고치기</AppButton>
-      </ActionRow>
+        {isFuture && <p className="text-center text-sm text-muted-foreground">아직 오지 않은 날짜예요</p>}
+      </div>
     </Card>
   )
 }
 
-/* 2-3 고치기 (민서 몫 오류 상태) */
-export function EditExpenseScreen({ onBack, onSave }: { onBack: () => void; onSave: () => void }) {
-  const e = editExpense
-  const [paid, setPaid] = useState(digits(e.paid))
-  const [amounts, setAmounts] = useState(() => e.people.map((p) => digits(p.amount)))
-  const hasError = e.people.some((p) => p.error)
+const EntryHeading = ({ title, amount }: { title: string; amount: number }) => (
+  <div className="flex items-baseline justify-between gap-3">
+    <h3 className="min-w-0 text-base font-semibold break-words">{title}</h3>
+    <Won amount={amount} className="text-lg font-bold" />
+  </div>
+)
 
+const checkMessages: Record<CheckReason, string> = {
+  payer: '누가 냈는지 알 수 없어서 전액을 내 지출로 넣었어요.',
+  category: '어느 항목인지 애매해요.',
+}
+
+function EntryFooter({
+  entry,
+  onEdit,
+  onDelete,
+  onConfirmChecks,
+}: { entry: Entry } & Pick<DayActions, 'onEdit' | 'onDelete' | 'onConfirmChecks'>) {
   return (
-    <div className="flex flex-col gap-5">
-      <ScreenHeader title="지출 고치기" onBack={onBack} />
-      <Card className="flex flex-col gap-4">
-        <AmountField label="결제한 금액" value={paid} onChange={(v) => setPaid(v)} />
-        <dl className="grid grid-cols-3 gap-2 text-center">
-          {[
-            { label: '날짜', value: e.date },
-            { label: '분류', value: e.category },
-            { label: '내용', value: e.title },
-          ].map((f) => (
-            <div key={f.label} className="flex flex-col gap-0.5 rounded-xl bg-muted px-2 py-2.5">
-              <dt className="text-xs text-muted-foreground">{f.label}</dt>
-              <dd className="truncate text-sm font-medium">{f.value}</dd>
-            </div>
+    <>
+      {entry.needsCheck.length > 0 && (
+        <NeedsCheckNote onConfirm={() => onConfirmChecks(entry.id)}>
+          {entry.needsCheck.map((reason) => (
+            <p key={reason}>{checkMessages[reason]}</p>
           ))}
-        </dl>
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">나눈 금액</h2>
-          <p className="text-sm text-muted-foreground">
-            내 몫 <Won amount={e.myShare} className="font-medium text-foreground" />
-          </p>
-        </div>
-        <ul className="flex flex-col gap-3">
-          {e.people.map((p, i) => {
-            const errorId = `edit-${p.name}-error`
-            return (
-              <li key={p.name} className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-3">
-                  <label htmlFor={`edit-${p.name}`} className="w-12 shrink-0 text-base font-medium">
-                    {p.name}
-                  </label>
-                  <div
-                    className={cn(
-                      'flex h-12 min-w-0 flex-1 items-center gap-1 rounded-xl border bg-card px-3.5 focus-within:border-foreground',
-                      p.error ? 'border-destructive' : 'border-input',
-                    )}
-                  >
-                    <input
-                      id={`edit-${p.name}`}
-                      inputMode="numeric"
-                      value={amounts[i]}
-                      aria-invalid={p.error ? true : undefined}
-                      aria-describedby={p.error ? errorId : undefined}
-                      onChange={(ev) => {
-                        const raw = ev.target.value.replace(/\D/g, '').slice(0, 8)
-                        setAmounts((prev) => prev.map((v, j) => (j === i ? (raw ? digits(Number(raw)) : '') : v)))
-                      }}
-                      className="min-w-0 flex-1 bg-transparent text-right text-lg font-semibold tabular-nums outline-none"
-                    />
-                    <span className="shrink-0">원</span>
-                  </div>
-                </div>
-                {p.error && (
-                  <div className="pl-15">
-                    <FieldError id={errorId}>{p.error}</FieldError>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
-
-      <ActionRow>
-        <AppButton variant="secondary" onClick={onBack}>
-          취소
+        </NeedsCheckNote>
+      )}
+      <ActionRow className="grid-cols-2">
+        <AppButton variant="secondary" size="sm" onClick={() => onDelete(entry)}>
+          지우기
         </AppButton>
-        <AppButton onClick={onSave} disabled={hasError}>
-          저장
+        <AppButton variant="secondary" size="sm" onClick={() => onEdit(entry)}>
+          고치기
         </AppButton>
       </ActionRow>
-    </div>
+    </>
+  )
+}
+
+function ExpenseDetail({
+  expense,
+  ledger,
+  onCancelPayment,
+  onCancelWaive,
+  ...common
+}: { expense: Expense; ledger: Ledger } & Pick<
+  DayActions,
+  'onEdit' | 'onDelete' | 'onConfirmChecks' | 'onCancelPayment' | 'onCancelWaive'
+>) {
+  const summary = summarizeExpense(expense, ledger)
+  const names = new Map(summary.shares.map(({ share }) => [share.id, share.name]))
+  const payments = ledger.payments.filter((p) => names.has(p.shareId))
+  const waived = summary.shares.filter(({ share }) => share.waivedAmount > 0)
+  const open = summary.shares.filter((s) => s.remaining > 0)
+  const rowClass = 'flex min-h-11 items-center gap-2'
+
+  return (
+    <article className="flex flex-col gap-3 border-t border-border pt-3">
+      <EntryHeading title={expense.memo ? `${expense.memo} (${expense.category})` : expense.category} amount={summary.currentSpend} />
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="text-muted-foreground">결제한 금액</span>
+        <Won amount={expense.amount} className="font-medium" />
+      </div>
+      {payments.length > 0 && (
+        <section>
+          <h4 className="text-sm text-muted-foreground">받은 돈</h4>
+          <ul>
+            {payments.map((p) => (
+              <li key={p.id} className={rowClass}>
+                <span className="min-w-0 flex-1 text-sm">
+                  <span className="text-base font-medium">{names.get(p.shareId)}</span> {formatDate(p.date)}
+                </span>
+                <Won amount={p.amount} className="font-semibold" />
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${names.get(p.shareId)}에게 받은 ${formatWon(p.amount)} 취소`}
+                  onClick={() => onCancelPayment(p.id)}
+                >
+                  취소
+                </AppButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {waived.length > 0 && (
+        <section>
+          <h4 className="text-sm text-muted-foreground">안 받기로 한 돈</h4>
+          <ul>
+            {waived.map(({ share }) => (
+              <li key={share.id} className={rowClass}>
+                <span className="min-w-0 flex-1 font-medium">{share.name}</span>
+                <Won amount={share.waivedAmount} className="font-semibold" />
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${share.name}의 안 받기로 함 취소`}
+                  onClick={() => onCancelWaive(share.id)}
+                >
+                  취소
+                </AppButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {open.length > 0 && (
+        <section>
+          <h4 className="text-sm text-muted-foreground">남은 받을 돈</h4>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+            {open.map(({ share, remaining }) => (
+              <li key={share.id} className="font-medium">
+                {share.name} <Won amount={remaining} className="font-semibold text-receivable" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <EntryFooter entry={expense} {...common} />
+    </article>
   )
 }
 
 /* 2-4 지우기 확인 */
-export function DeleteSheet({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
-  const d = expenseDetail
+export function DeleteSheet({
+  entry,
+  hasShares,
+  onCancel,
+  onConfirm,
+}: {
+  entry: Entry
+  hasShares: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}) {
   return (
     <BottomSheet
-      title="이 지출을 지울까요?"
-      description={
-        <p className="text-pretty">
-          받은 돈 기록과 남은 받을 돈 <Won amount={d.remainingTotal} className="font-medium text-foreground" />도 함께
-          지워져요. 지운 뒤에는 되돌릴 수 없어요.
-        </p>
-      }
+      title={entry.type === 'expense' ? '이 지출을 지울까요?' : '이 수입을 지울까요?'}
+      description={<p>{hasShares ? '받은 돈과 받을 돈 기록도 함께 지워지고 ' : ''}되돌릴 수 없어요.</p>}
       onClose={onCancel}
     >
       <div className="flex items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-3">
         <span className="min-w-0 truncate text-base font-medium">
-          {d.dateLabel} {d.title}
+          {formatDate(entry.date)} {entryTitle(entry)}
         </span>
-        <Won amount={d.paid} className="text-base font-semibold" />
+        <Won amount={entry.amount} className="text-base font-semibold" />
       </div>
       <ActionRow>
         <AppButton variant="secondary" onClick={onCancel}>

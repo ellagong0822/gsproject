@@ -1,58 +1,69 @@
 'use client'
 
-import { LoaderCircle, Plus } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useId, useState } from 'react'
-import {
-  ActionRow,
-  AmountField,
-  AppButton,
-  Card,
-  InfoRow,
-  NeedsCheckBadge,
-  NeedsCheckNote,
-  ScreenHeader,
-  Won,
-  amountLimitMessage,
-} from '@/components/app/kit'
-import { cn } from '@/lib/utils'
-import { amountAsk, categories, inputLimit, sampleInputText, today, type DraftResult } from '@/lib/sample-data'
+import { BottomSheet } from '@/components/app/app-frame'
+import { ActionRow, AmountField, AppButton, Card, ScreenHeader, SourceText } from '@/components/app/kit'
+import { TEXT_LIMIT, type UnsupportedReason } from '@/lib/ai/answer'
+import { unsupportedMessages } from '@/lib/ai/messages'
+import { formatDate } from '@/lib/domain/date'
+import type { DateString, Won } from '@/lib/domain/types'
 
 /* 1-1 입력, 1-2 정리 중 */
 export function InputScreen({
-  loading = false,
+  text,
+  date,
+  isToday,
+  loading,
+  unsupported,
+  onText,
   onSubmit,
   onManual,
 }: {
-  loading?: boolean
+  text: string
+  date: DateString
+  isToday: boolean
+  loading: boolean
+  unsupported?: UnsupportedReason
+  onText: (text: string) => void
   onSubmit: () => void
   onManual: () => void
 }) {
   const id = useId()
-  const [text, setText] = useState(loading ? sampleInputText : '')
-
   return (
     <div className="flex flex-col gap-6 pt-10">
-      <label htmlFor={id} className="text-2xl font-bold leading-snug text-balance">
-        오늘 쓴 돈을 한 줄로 적어 주세요
-      </label>
+      <div className="flex flex-col gap-2">
+        <label htmlFor={id} className="text-2xl font-bold leading-snug text-balance">
+          쓴 돈이나 받은 돈을 한 줄로 적어 주세요
+        </label>
+        <p className="text-sm text-muted-foreground">
+          {formatDate(date)}
+          {isToday ? ' (오늘)' : ''} 날짜로 적어요
+        </p>
+      </div>
       <div className="flex flex-col gap-2">
         <textarea
           id={id}
-          rows={5}
-          maxLength={inputLimit}
+          rows={4}
+          maxLength={TEXT_LIMIT}
           value={text}
           disabled={loading}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="예: 지우, 민서랑 저녁밥 4만 원 내가 냈어"
+          onChange={(e) => onText(e.target.value)}
+          placeholder="예) 지우랑 점심 2만 원 내가 냄. 나눠 내기로 함"
           aria-describedby={`${id}-count`}
           className="w-full resize-none rounded-2xl border border-input bg-card p-4 text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 focus:border-foreground disabled:bg-muted disabled:text-muted-foreground"
         />
         <p id={`${id}-count`} className="text-right text-sm text-muted-foreground tabular-nums">
-          {text.length} / {inputLimit}
+          {text.length} / {TEXT_LIMIT}
         </p>
+        {unsupported && <UnsupportedNote reason={unsupported} />}
       </div>
       <div className="flex flex-col gap-2">
-        <AppButton onClick={onSubmit} disabled={loading} className="w-full disabled:opacity-100">
+        <AppButton
+          onClick={onSubmit}
+          disabled={loading || text.trim() === ''}
+          className={loading ? 'w-full disabled:opacity-100' : 'w-full'}
+        >
           {loading ? (
             <>
               <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
@@ -66,235 +77,118 @@ export function InputScreen({
           직접 입력하기
         </AppButton>
       </div>
-      <p role="status" className="text-center text-sm text-muted-foreground">
-        {loading ? '적은 글을 정리하고 있어요. 잠시만 기다려 주세요.' : ''}
+      <p role="status" className="sr-only">
+        {loading ? '적은 글을 정리하고 있어요.' : ''}
       </p>
     </div>
   )
 }
 
-/* 1-3 정리 결과 / 1-3 확인 필요 */
-export function ResultScreen({
-  result,
-  onRetry,
-  onSave,
-}: {
-  result: DraftResult
-  onRetry: () => void
-  onSave: () => void
-}) {
-  const needsCheck = Boolean(result.check)
+export function UnsupportedNote({ reason }: { reason: UnsupportedReason }) {
+  const { lines, example } = unsupportedMessages[reason]
   return (
-    <div className="flex flex-col gap-5">
-      <ScreenHeader title="정리한 내용을 확인해 주세요" onBack={onRetry} />
-      {result.sourceText && (
-        <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
-          적은 글 <span className="font-medium text-foreground">{`"${result.sourceText}"`}</span>
+    <div role="alert" className="rounded-xl bg-card p-3.5 text-sm leading-relaxed">
+      {lines.map((line) => (
+        <p key={line} className="font-medium">
+          {line}
         </p>
-      )}
-
-      <Card className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">결제한 금액</p>
-        <Won amount={result.total} className="text-4xl font-bold" />
-        <dl className="mt-2 flex flex-col border-t border-border pt-1">
-          <InfoRow label="날짜">{result.date}</InfoRow>
-          <InfoRow label="분류">{result.category}</InfoRow>
-          <InfoRow label="내용">{result.title}</InfoRow>
-          <InfoRow label="더치페이">{result.dutch ? '함' : '안 함'}</InfoRow>
-        </dl>
-      </Card>
-
-      <Card className={cn('flex flex-col gap-4', needsCheck && 'border-warning/60')}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">나눈 금액</h2>
-          {needsCheck && <NeedsCheckBadge />}
-        </div>
-        {result.check && <NeedsCheckNote>{result.check.message}</NeedsCheckNote>}
-        <dl className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
-            <dt className="text-sm text-muted-foreground">내 몫</dt>
-            <dd>
-              <Won amount={result.myShare} className="text-xl font-bold" />
-            </dd>
-          </div>
-          <div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
-            <dt className="text-sm text-muted-foreground">받을 돈</dt>
-            <dd>
-              <Won amount={result.receivable} className="text-xl font-bold text-receivable" />
-            </dd>
-          </div>
-        </dl>
-        <ul className="flex flex-col divide-y divide-border">
-          {result.people.map((p) => (
-            <li key={p.name} className="flex items-center gap-2 py-2">
-              <span className="min-w-0 flex-1 truncate text-base font-medium">{p.name}</span>
-              <Won amount={p.amount} className="text-base font-semibold text-receivable" />
-              <AppButton variant="secondary" size="sm" aria-label={`${p.name} 금액 수정`}>
-                수정
-              </AppButton>
-              <AppButton variant="secondary" size="sm" aria-label={`${p.name} 빼기`}>
-                빼기
-              </AppButton>
-            </li>
-          ))}
-        </ul>
-        <AppButton variant="secondary" className="w-full">
-          <Plus className="size-5" aria-hidden="true" />
-          사람 추가
-        </AppButton>
-      </Card>
-
-      <ActionRow>
-        <AppButton variant="secondary" onClick={onRetry}>
-          다시 쓰기
-        </AppButton>
-        <AppButton onClick={onSave}>저장</AppButton>
-      </ActionRow>
+      ))}
+      <p className="text-muted-foreground">예) {example}</p>
     </div>
   )
 }
 
 /* 1-4 금액 묻기 */
-export function AmountAskScreen({ onRetry, onNext }: { onRetry: () => void; onNext: () => void }) {
-  const [value, setValue] = useState('')
+export function AmountAskScreen({
+  text,
+  onRetry,
+  onNext,
+}: {
+  text: string
+  onRetry: () => void
+  onNext: (amount: Won) => void
+}) {
+  const [value, setValue] = useState<Won | null>(null)
   return (
-    <div className="flex flex-col gap-5">
-      <ScreenHeader title="금액을 알려 주세요" onBack={onRetry} />
-      <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
-        적은 글 <span className="font-medium text-foreground">{`"${amountAsk.sourceText}"`}</span>
-      </p>
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (value) onNext(value)
+      }}
+    >
+      <ScreenHeader title="금액 묻기" onBack={onRetry} />
+      <SourceText>{text}</SourceText>
       <Card className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold text-balance">얼마를 결제했나요?</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-            적은 글에 금액이 없어요. 결제한 금액을 적어 주시면 나머지를 정리해 드려요.
-          </p>
-        </div>
-        <AmountField label="결제한 금액" hideLabel value={value} onChange={(v) => setValue(v)} />
+        <h2 className="text-xl font-bold">얼마였나요?</h2>
+        <AmountField label="금액" hideLabel value={value} onChange={setValue} />
       </Card>
       <ActionRow>
         <AppButton variant="secondary" onClick={onRetry}>
           다시 쓰기
         </AppButton>
-        <AppButton onClick={onNext}>다음</AppButton>
+        <AppButton type="submit" disabled={!value}>
+          다음
+        </AppButton>
       </ActionRow>
-    </div>
+    </form>
   )
 }
 
-/* 1-5 직접 입력 */
-export function ManualEntryScreen({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) {
-  const [amount, setAmount] = useState('')
-  const [tooLong, setTooLong] = useState(false)
-  const [category, setCategory] = useState('식비')
-  const [dutch, setDutch] = useState(true)
-  const titleId = useId()
-
+/* 1-7 새 항목 확인 */
+export function NewCategorySheet({
+  name,
+  onExisting,
+  onCreate,
+  onClose,
+}: {
+  name: string
+  onExisting: () => void
+  onCreate: () => void
+  onClose: () => void
+}) {
   return (
-    <div className="flex flex-col gap-5">
-      <ScreenHeader title="직접 입력하기" onBack={onCancel} />
-      <Card className="flex flex-col gap-5">
-        <AmountField
-          label="결제한 금액"
-          value={amount}
-          error={tooLong ? amountLimitMessage() : undefined}
-          onChange={(v, over) => {
-            setAmount(v)
-            setTooLong(over)
-          }}
-        />
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-muted-foreground">날짜</span>
-          <button
-            type="button"
-            className="flex h-12 items-center justify-between rounded-xl border border-input bg-card px-3.5 text-base"
-          >
-            {today.label}
-            <span className="text-sm text-muted-foreground">오늘</span>
-          </button>
-        </div>
-
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium text-muted-foreground">분류</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <label
-                key={c}
-                className={cn(
-                  'flex h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
-                  c === category ? 'border-ring bg-accent text-primary' : 'border-input bg-card',
-                )}
-              >
-                <input
-                  type="radio"
-                  name="category"
-                  value={c}
-                  checked={c === category}
-                  onChange={() => setCategory(c)}
-                  className="sr-only"
-                />
-                {c}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={titleId} className="text-sm font-medium text-muted-foreground">
-            내용
-          </label>
-          <input
-            id={titleId}
-            placeholder="예: 저녁밥"
-            maxLength={30}
-            className="h-12 rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground/70 focus:border-foreground"
-          />
-        </div>
-
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium text-muted-foreground">더치페이</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-            {[
-              { label: '함', value: true },
-              { label: '안 함', value: false },
-            ].map((o) => (
-              <label
-                key={o.label}
-                className={cn(
-                  'flex h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
-                  dutch === o.value ? 'bg-card shadow-sm' : 'text-muted-foreground',
-                )}
-              >
-                <input
-                  type="radio"
-                  name="dutch"
-                  checked={dutch === o.value}
-                  onChange={() => setDutch(o.value)}
-                  className="sr-only"
-                />
-                {o.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        {dutch && (
-          <AppButton variant="secondary" className="w-full">
-            <Plus className="size-5" aria-hidden="true" />
-            사람 추가
-          </AppButton>
-        )}
-      </Card>
-
-      <ActionRow>
-        <AppButton variant="secondary" onClick={onCancel}>
-          취소
+    <BottomSheet
+      title="맞는 항목이 없어요."
+      description={<p className="text-base">{`'${name}' 항목을 새로 만들어서 넣을까요?`}</p>}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-2">
+        <AppButton onClick={onCreate}>새로 만들기</AppButton>
+        <AppButton variant="secondary" onClick={onExisting}>
+          기존 항목에서 고르기
         </AppButton>
-        <AppButton onClick={onSave} disabled={tooLong || !amount}>
-          저장
+      </div>
+    </BottomSheet>
+  )
+}
+
+/* 수입 글에 받을 돈이 있는 친구가 있을 때 (IN-14) */
+export function AskSettleSheet({
+  names,
+  onIncome,
+  onSettle,
+  onClose,
+}: {
+  names: string[]
+  onIncome: () => void
+  onSettle: () => void
+  onClose: () => void
+}) {
+  return (
+    <BottomSheet
+      title="정산할 돈인가요?"
+      description={
+        <p>{names.join(', ')}에게 받을 돈이 있어요. 정산하면 수입으로 적지 않고 원래 지출에서 빼요.</p>
+      }
+      onClose={onClose}
+    >
+      <ActionRow className="grid-cols-2">
+        <AppButton variant="secondary" onClick={onIncome}>
+          수입으로 적기
         </AppButton>
+        <AppButton onClick={onSettle}>정산하기</AppButton>
       </ActionRow>
-    </div>
+    </BottomSheet>
   )
 }

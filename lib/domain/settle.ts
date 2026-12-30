@@ -14,10 +14,10 @@ export type SettleResult =
   | { kind: 'check'; reason: 'not-found'; names: string[] }
   | { kind: 'check'; reason: 'too-much'; names: string[]; receivable: Won }
 
-type OpenShare = { shareId: string; name: string; remaining: Won; expense: Expense }
+export type OpenShare = { shareId: string; name: string; remaining: Won; expense: Expense }
 
 /** 받을 돈이 남은 몫. 최신 지출부터 (같은 날짜면 나중에 적은 것이 최신) */
-function openShares(ledger: Ledger): OpenShare[] {
+export function openShares(ledger: Ledger): OpenShare[] {
   const expenses = new Map(ledger.expenses.map((e) => [e.id, e]))
   return ledger.shares
     .flatMap((share) => {
@@ -96,4 +96,29 @@ export function settleEach(ledger: Ledger, senders: { name: string; amount: Won 
     allocations.push(...result.allocations)
   }
   return { kind: 'split', allocations }
+}
+
+export type Receivable = { name: string; total: Won; items: OpenShare[] }
+
+/** 받을 돈을 사람별로 모아요. 최신 지출이 있는 사람부터 */
+export function listReceivables(ledger: Ledger): Receivable[] {
+  const byName = new Map<string, OpenShare[]>()
+  for (const s of openShares(ledger)) byName.set(s.name, [...(byName.get(s.name) ?? []), s])
+  return [...byName].map(([name, items]) => ({ name, total: total(items), items }))
+}
+
+/** 보낸 사람. amount가 null이면 사람별 금액을 몰라요 */
+export type Sender = { name: string; amount: Won | null }
+
+/** 글에서 찾은 값으로 정산을 시작해요. 사람별 금액을 모두 알고 합이 맞으면 그대로 써요. */
+export function startSettle(ledger: Ledger, senders: Sender[], amount: Won): SettleResult {
+  const known = senders.flatMap((s) => (s.amount ? [{ name: s.name, amount: s.amount }] : []))
+  if (senders.length > 1 && known.length === senders.length && known.reduce((sum, s) => sum + s.amount, 0) === amount) {
+    return settleEach(ledger, known)
+  }
+  return settle(
+    ledger,
+    senders.map((s) => s.name),
+    amount,
+  )
 }

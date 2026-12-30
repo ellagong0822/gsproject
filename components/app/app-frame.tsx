@@ -16,13 +16,19 @@ export function AppFrame({
   children,
   tab,
   onTab,
+  inert = false,
 }: {
   children: ReactNode
   tab?: Tab
+  /** 아래에서 올라온 창이 열려 있으면 뒤의 화면을 잠가요 */
+  inert?: boolean
   onTab: (tab: Tab) => void
 }) {
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background min-[431px]:border-x min-[431px]:border-border">
+    <div
+      inert={inert}
+      className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background min-[431px]:border-x min-[431px]:border-border"
+    >
       <main
         className={cn(
           'flex flex-1 flex-col px-5',
@@ -85,12 +91,17 @@ export function BottomSheet({
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
+  // 창을 열 때만 초점을 옮겨요. 다시 그릴 때마다 옮기면 입력하던 칸에서 벗어나요.
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     panelRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [])
 
   return (
     <div className="fixed inset-0 z-40 flex justify-center">

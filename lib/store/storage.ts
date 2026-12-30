@@ -71,3 +71,22 @@ export function saveData(storage: KeyValueStorage, data: StoredData): SaveResult
     return { status: 'failed' }
   }
 }
+
+/**
+ * 읽을 수 없는 값을 다른 이름으로 옮겨 두고 빈 기록으로 시작해요 (Q8).
+ * 옮기지 못하면 원래 값을 그대로 둬요.
+ */
+export function startFresh(storage: KeyValueStorage, now: number): SaveResult {
+  try {
+    const raw = storage.getItem(STORAGE_KEY)
+    if (raw !== null) {
+      const backupKey = `${STORAGE_KEY}-backup-${now}`
+      storage.setItem(backupKey, raw)
+      if (storage.getItem(backupKey) !== raw) return { status: 'failed' }
+    }
+    storage.setItem(STORAGE_KEY, JSON.stringify(createEmptyData()))
+    return { status: 'ok' }
+  } catch {
+    return { status: 'failed' }
+  }
+}

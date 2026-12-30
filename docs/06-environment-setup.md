@@ -196,7 +196,7 @@ git config user.email "117705525+ellagong0822@users.noreply.github.com"
 
 ### Step 3. `.env` 복원 및 의존성 설치
 
-1. 따로 백업해 둔 `.env` 파일을 `C:\gsproject\.env` 위치에 복원합니다.
+1. 따로 백업해 둔 `.env` 파일을 `package.json`이 있는 폴더에 복원합니다. 내용은 값만 적지 말고 `GEMINI_API_KEY=값` 형식이어야 앱이 읽습니다.
 2. 패키지를 설치하고 프로젝트 상태를 검증합니다.
 
 ```powershell

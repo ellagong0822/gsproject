@@ -1,9 +1,10 @@
 'use client'
 
 import { ChevronLeft, CircleAlert, TriangleAlert } from 'lucide-react'
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { formatNumber, formatWon } from '@/lib/domain/format'
+import { MAX_AMOUNT } from '@/lib/domain/validate'
 import { cn } from '@/lib/utils'
-import { amountMaxDigits, digits, won, type Change } from '@/lib/sample-data'
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
 type ButtonSize = 'lg' | 'sm'
@@ -49,7 +50,7 @@ export function ActionRow({ children, className }: { children: ReactNode; classN
 }
 
 export function Won({ amount, className }: { amount: number; className?: string }) {
-  return <span className={cn('whitespace-nowrap tabular-nums', className)}>{won(amount)}</span>
+  return <span className={cn('whitespace-nowrap tabular-nums', className)}>{formatWon(amount)}</span>
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
@@ -83,12 +84,25 @@ export function NeedsCheckBadge() {
   )
 }
 
-export function NeedsCheckNote({ children }: { children: ReactNode }) {
+export function NeedsCheckNote({ children, onConfirm }: { children: ReactNode; onConfirm?: () => void }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3.5">
+    <div className="flex flex-col items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3.5">
       <NeedsCheckBadge />
-      <p className="text-sm leading-relaxed text-foreground text-pretty">{children}</p>
+      <div className="text-sm leading-relaxed text-foreground text-pretty">{children}</div>
+      {onConfirm && (
+        <AppButton variant="secondary" size="sm" onClick={onConfirm}>
+          확인했어요
+        </AppButton>
+      )}
     </div>
+  )
+}
+
+export function SourceText({ children }: { children: string }) {
+  return (
+    <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+      적은 글 <span className="font-medium break-words text-foreground">{`"${children}"`}</span>
+    </p>
   )
 }
 
@@ -101,25 +115,24 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
   )
 }
 
-export function InfoRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right text-base font-medium">{children}</dd>
-    </div>
-  )
-}
+export type Change = { label: string; from: number; to: number; receivable?: boolean }
 
 export function ChangeRows({ changes }: { changes: Change[] }) {
   return (
     <dl className="flex flex-col rounded-xl bg-muted px-3.5 py-1">
       {changes.map((c) => (
-        <div key={c.label} className="flex min-h-11 items-center justify-between gap-3">
-          <dt className="shrink-0 text-sm text-muted-foreground">{c.label}</dt>
+        <div key={c.label} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+          <dt className="text-sm text-muted-foreground">{c.label}</dt>
           <dd className="flex items-center gap-1.5 whitespace-nowrap text-base tabular-nums">
-            <span className="text-muted-foreground line-through decoration-1">{won(c.from)}</span>
-            <span aria-label="에서">→</span>
-            <span className={cn('font-semibold', c.receivable && 'text-receivable')}>{won(c.to)}</span>
+            {c.from === c.to ? (
+              <span className="font-semibold">{formatWon(c.to)} (그대로)</span>
+            ) : (
+              <>
+                <span className="text-muted-foreground">{formatWon(c.from)}</span>
+                <span aria-label="에서">→</span>
+                <span className={cn('font-semibold', c.receivable && 'text-receivable')}>{formatWon(c.to)}</span>
+              </>
+            )}
           </dd>
         </div>
       ))}
@@ -150,7 +163,9 @@ export function EmptyState({
   )
 }
 
-/** 금액 입력칸. 숫자만 받고, 8자리를 넘으면 더 적히지 않게 막아요. */
+const MAX_DIGITS = String(MAX_AMOUNT).length
+
+/** 금액 입력칸. 숫자만 받고, 8자리를 넘으면 더 적히지 않게 막아요. 비어 있으면 null이에요. */
 export function AmountField({
   label,
   value,
@@ -161,8 +176,8 @@ export function AmountField({
   hideLabel,
 }: {
   label: string
-  value: string
-  onChange?: (value: string, overflowed: boolean) => void
+  value: number | null
+  onChange: (value: number | null) => void
   error?: string
   hint?: string
   size?: 'lg' | 'md'
@@ -171,6 +186,8 @@ export function AmountField({
   const id = useId()
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
+  const [overflowed, setOverflowed] = useState(false)
+  const message = error ?? (overflowed ? `금액은 ${formatWon(MAX_AMOUNT)}까지 적을 수 있어요.` : undefined)
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className={cn('text-sm font-medium text-muted-foreground', hideLabel && 'sr-only')}>
@@ -180,23 +197,23 @@ export function AmountField({
         className={cn(
           'flex items-center gap-1 rounded-xl border bg-card px-3.5 focus-within:border-foreground',
           size === 'lg' ? 'h-14' : 'h-12',
-          error ? 'border-destructive' : 'border-input',
+          message ? 'border-destructive' : 'border-input',
         )}
       >
         <input
           id={id}
           inputMode="numeric"
           autoComplete="off"
-          value={value}
+          value={value === null ? '' : formatNumber(value)}
           placeholder="0"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={[error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined}
+          aria-invalid={message ? true : undefined}
+          aria-describedby={message ? errorId : hint ? hintId : undefined}
           onChange={(e) => {
-            const raw = e.target.value.replace(/\D/g, '')
-            const overflowed = raw.length > amountMaxDigits
-            const clipped = raw.slice(0, amountMaxDigits)
-            onChange?.(clipped ? digits(Number(clipped)) : '', overflowed)
+            const raw = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+            setOverflowed(raw.length > MAX_DIGITS)
+            onChange(raw === '' ? null : Number(raw.slice(0, MAX_DIGITS)))
           }}
+          onBlur={() => setOverflowed(false)}
           className={cn(
             'min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums outline-none placeholder:text-muted-foreground/60',
             size === 'lg' ? 'text-2xl' : 'text-lg',
@@ -204,16 +221,94 @@ export function AmountField({
         />
         <span className={cn('shrink-0 font-medium', size === 'lg' ? 'text-xl' : 'text-base')}>원</span>
       </div>
-      {hint && !error && (
+      {hint && !message && (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}
         </p>
       )}
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      {message && <FieldError id={errorId}>{message}</FieldError>}
     </div>
   )
 }
 
-export function amountLimitMessage() {
-  return `금액은 ${amountMaxDigits}자리(99,999,999원)까지 적을 수 있어요.`
+export const fieldClass =
+  'h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground/70 focus:border-foreground'
+
+/** 오늘보다 뒤의 날짜는 고를 수 없어요 (Q9) */
+export function DateField({
+  label,
+  value,
+  max,
+  onChange,
+  error,
+}: {
+  label: string
+  value: string
+  max: string
+  onChange: (value: string) => void
+  error?: string
+}) {
+  const id = useId()
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-muted-foreground">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        max={max}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(fieldClass, 'appearance-none', error && 'border-destructive')}
+      />
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
+  )
+}
+
+/** 하나만 고르는 칸 */
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  hideLabel,
+}: {
+  label: string
+  value: T
+  options: { value: T; label: string; disabled?: boolean }[]
+  onChange: (value: T) => void
+  hideLabel?: boolean
+}) {
+  const name = useId()
+  return (
+    <fieldset className="flex min-w-0 flex-col">
+      <legend className={cn('mb-1.5 text-sm font-medium text-muted-foreground', hideLabel && 'sr-only')}>{label}</legend>
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={cn(
+              'flex h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
+              value === o.value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground',
+              o.disabled && 'cursor-not-allowed opacity-40',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === o.value}
+              disabled={o.disabled}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
 }
