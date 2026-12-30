@@ -3,7 +3,6 @@
 import { Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 import {
-  ActionRow,
   AmountField,
   AppButton,
   Card,
@@ -15,6 +14,7 @@ import {
   ScreenHeader,
   Segmented,
   SourceText,
+  StickyActions,
   Won,
   fieldClass,
 } from '@/components/app/kit'
@@ -64,7 +64,8 @@ export function EntryForm({
   const issues = draftIssues(draft, ledger, today)
   const errorOf = (field: string, name?: string) =>
     issues.find((i) => !i.missing && i.field === field && i.name === name)?.message
-  const firstMissing = issues.find((i) => i.missing)
+  /** 저장할 수 없는 첫 번째 이유. 빈칸부터 알려줘요 */
+  const blocker = issues.find((i) => i.missing) ?? issues[0]
 
   const title =
     mode === 'edit' ? (isIncome ? '수입 고치기' : '지출 고치기') : mode === 'result' ? '정리 결과' : '직접 입력'
@@ -242,15 +243,14 @@ export function EntryForm({
         </Card>
       )}
 
-      {firstMissing && <p className="text-sm font-medium">{firstMissing.message}</p>}
-      <ActionRow>
+      <StickyActions message={blocker?.message}>
         <AppButton variant="secondary" onClick={onBack}>
           {mode === 'edit' ? '취소' : '다시 쓰기'}
         </AppButton>
         <AppButton type="submit" disabled={issues.length > 0}>
           저장
         </AppButton>
-      </ActionRow>
+      </StickyActions>
     </form>
   )
 }

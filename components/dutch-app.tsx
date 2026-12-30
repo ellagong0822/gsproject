@@ -498,7 +498,7 @@ function ErrorBar({ message, onClose }: { message: string; onClose: () => void }
   return (
     <div
       role="alert"
-      className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+0.75rem)] z-30 mx-auto flex w-[calc(100%-2.5rem)] max-w-[390px] items-center gap-3 rounded-xl bg-destructive px-4 py-3 text-sm font-medium text-destructive-foreground"
+      className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+var(--sticky-actions-height,0rem)+0.75rem)] z-30 mx-auto flex w-[calc(100%-2.5rem)] max-w-[390px] items-center gap-3 rounded-xl bg-destructive px-4 py-3 text-sm font-medium text-destructive-foreground"
     >
       <span className="flex-1">{message}</span>
       <button type="button" onClick={onClose} className="min-h-8 shrink-0 underline underline-offset-4">

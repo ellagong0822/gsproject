@@ -49,6 +49,26 @@ export function ActionRow({ children, className }: { children: ReactNode; classN
   return <div className={cn('grid grid-cols-[2fr_3fr] gap-3 [&>button]:w-full', className)}>{children}</div>
 }
 
+/**
+ * 긴 화면에서 하단 탭 바로 위에 붙어 있는 저장 칸. 끝까지 내리면 원래 자리에 놓여요.
+ * 높이가 낮은 화면(가로 화면, 키보드가 열린 화면)에서는 적는 칸을 가리지 않게 붙이지 않아요.
+ */
+export function StickyActions({ message, children }: { message?: string; children: ReactNode }) {
+  return (
+    <div
+      data-sticky-actions
+      className="sticky bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))] z-20 -mx-2 flex flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-lg shadow-deep/20 [@media(max-height:560px)]:static"
+    >
+      {message && (
+        <p role="status" className="px-2 pt-1 text-sm font-medium">
+          {message}
+        </p>
+      )}
+      <ActionRow>{children}</ActionRow>
+    </div>
+  )
+}
+
 export function Won({ amount, className }: { amount: number; className?: string }) {
   return <span className={cn('whitespace-nowrap tabular-nums', className)}>{formatWon(amount)}</span>
 }

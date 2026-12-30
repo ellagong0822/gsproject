@@ -133,6 +133,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* 붙어 있는 저장 칸 뒤에 초점이 있는 칸이나 오류 알림이 숨지 않게 해요 */
+  @media (min-height: 561px) {
+    html:has([data-sticky-actions]) {
+      --sticky-actions-height: 6.5rem;
+      scroll-padding-bottom: 12rem;
+    }
+  }
   html {
     @apply bg-background min-[431px]:bg-stage min-[431px]:bg-stage-gradient;
     word-break: keep-all;
