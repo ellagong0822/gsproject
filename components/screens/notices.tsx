@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { FileWarning, ShieldAlert } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
 import { ActionRow, AppButton, Card, Hero, Won } from '@/components/app/kit'
 import type { Receivable } from '@/lib/domain/settle'
@@ -74,6 +75,32 @@ export function EveningSheet({
 }
 
 /* 저장된 기록을 읽을 수 없을 때 (Q8) */
+/** 앱을 쓸 수 없을 때의 틀. 이유와 할 일을 카드 하나에 담아요 */
+function ProblemScreen({
+  title,
+  icon,
+  description,
+  children,
+}: {
+  title: string
+  icon: ReactNode
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-5">
+      <Hero className="pt-16 pb-7">
+        <h1 className="text-2xl font-bold">{title}</h1>
+      </Hero>
+      <Card className="flex flex-col items-center gap-5 px-5 py-8 text-center">
+        <span className="flex size-12 items-center justify-center rounded-full bg-moss text-white">{icon}</span>
+        <p className="text-base leading-relaxed text-pretty">{description}</p>
+        <div className="flex w-full flex-col gap-3">{children}</div>
+      </Card>
+    </div>
+  )
+}
+
 export function UnreadableScreen({
   reason,
   onStartFresh,
@@ -84,15 +111,15 @@ export function UnreadableScreen({
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   return (
-    <div className="flex flex-col gap-5">
-      <Hero className="pt-16 pb-7">
-        <h1 className="text-2xl font-bold">저장된 기록을 읽을 수 없어요</h1>
-      </Hero>
-      <p className="text-base leading-relaxed text-pretty">
-        {reason === 'newer'
+    <ProblemScreen
+      title="저장된 기록을 읽을 수 없어요"
+      icon={<FileWarning className="size-6" aria-hidden="true" />}
+      description={
+        reason === 'newer'
           ? '더 새로운 버전의 앱에서 저장한 기록이에요. 먼저 새로고침해 보세요.'
-          : '기록이 깨졌을 수 있어요. 기록을 지키려고 저장을 막아 두었어요.'}
-      </p>
+          : '기록이 깨졌을 수 있어요. 기록을 지키려고 저장을 막아 두었어요.'
+      }
+    >
       <AppButton onClick={() => window.location.reload()}>새로고침</AppButton>
       <AppButton variant="secondary" onClick={() => setAsking(true)}>
         새로 시작하기
@@ -118,20 +145,18 @@ export function UnreadableScreen({
           </ActionRow>
         </BottomSheet>
       )}
-    </div>
+    </ProblemScreen>
   )
 }
 
 export function UnavailableScreen() {
   return (
-    <div className="flex flex-col gap-5">
-      <Hero className="pt-16 pb-7">
-        <h1 className="text-2xl font-bold">이 브라우저에는 저장할 수 없어요</h1>
-      </Hero>
-      <p className="text-base leading-relaxed text-pretty">
-        브라우저가 저장을 막고 있어요. 쿠키와 사이트 데이터를 허용하거나, Safari나 Chrome에서 링크를 다시 열어 주세요.
-      </p>
+    <ProblemScreen
+      title="이 브라우저에는 저장할 수 없어요"
+      icon={<ShieldAlert className="size-6" aria-hidden="true" />}
+      description="브라우저가 저장을 막고 있어요. 쿠키와 사이트 데이터를 허용하거나, Safari나 Chrome에서 링크를 다시 열어 주세요."
+    >
       <AppButton onClick={() => window.location.reload()}>다시 열기</AppButton>
-    </div>
+    </ProblemScreen>
   )
 }
