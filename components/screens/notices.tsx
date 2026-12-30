@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AppButton, Won } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, Hero, Won } from '@/components/app/kit'
 import type { Receivable } from '@/lib/domain/settle'
 
 const onboardingLines = [
@@ -16,17 +16,21 @@ const onboardingLines = [
 /* 0-1 첫 안내 */
 export function OnboardingScreen({ onAgree }: { onAgree: () => void }) {
   return (
-    <div className="flex flex-1 flex-col justify-between gap-10 pt-16">
-      <div className="flex flex-col gap-8">
-        <h1 className="text-2xl font-bold leading-snug text-balance">시작하기 전에 읽어 주세요</h1>
-        <ul className="flex flex-col gap-5">
-          {onboardingLines.map((line) => (
-            <li key={line} className="flex gap-3 text-base leading-relaxed">
-              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground" aria-hidden="true" />
-              <span className="text-pretty">{line}</span>
-            </li>
-          ))}
-        </ul>
+    <div className="flex flex-1 flex-col justify-between gap-10">
+      <div className="flex flex-col gap-6">
+        <Hero className="pt-16 pb-7">
+          <h1 className="text-2xl font-bold leading-snug text-balance">시작하기 전에 읽어 주세요</h1>
+        </Hero>
+        <Card>
+          <ul className="flex flex-col gap-5">
+            {onboardingLines.map((line) => (
+              <li key={line} className="flex gap-3 text-base leading-relaxed">
+                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-moss" aria-hidden="true" />
+                <span className="text-pretty">{line}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </div>
       <AppButton onClick={onAgree} className="w-full">
         만 18세 이상이고, 확인했어요
@@ -80,8 +84,10 @@ export function UnreadableScreen({
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   return (
-    <div className="flex flex-col gap-5 pt-16">
-      <h1 className="text-2xl font-bold">저장된 기록을 읽을 수 없어요</h1>
+    <div className="flex flex-col gap-5">
+      <Hero className="pt-16 pb-7">
+        <h1 className="text-2xl font-bold">저장된 기록을 읽을 수 없어요</h1>
+      </Hero>
       <p className="text-base leading-relaxed text-pretty">
         {reason === 'newer'
           ? '더 새로운 버전의 앱에서 저장한 기록이에요. 먼저 새로고침해 보세요.'
@@ -118,8 +124,10 @@ export function UnreadableScreen({
 
 export function UnavailableScreen() {
   return (
-    <div className="flex flex-col gap-5 pt-16">
-      <h1 className="text-2xl font-bold">이 브라우저에는 저장할 수 없어요</h1>
+    <div className="flex flex-col gap-5">
+      <Hero className="pt-16 pb-7">
+        <h1 className="text-2xl font-bold">이 브라우저에는 저장할 수 없어요</h1>
+      </Hero>
       <p className="text-base leading-relaxed text-pretty">
         브라우저가 저장을 막고 있어요. 쿠키와 사이트 데이터를 허용하거나, Safari나 Chrome에서 링크를 다시 열어 주세요.
       </p>

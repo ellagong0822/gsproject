@@ -3,7 +3,7 @@
 import { LoaderCircle } from 'lucide-react'
 import { useId, useState } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AmountField, AppButton, Card, ScreenHeader, SourceText } from '@/components/app/kit'
+import { ActionRow, AmountField, AppButton, Card, Hero, ScreenHeader, SourceText } from '@/components/app/kit'
 import { TEXT_LIMIT, type UnsupportedReason } from '@/lib/ai/answer'
 import { unsupportedMessages } from '@/lib/ai/messages'
 import { formatDate } from '@/lib/domain/date'
@@ -31,16 +31,16 @@ export function InputScreen({
 }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-6 pt-10">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-6">
+      <Hero className="flex flex-col gap-2 pt-10 pb-7">
         <label htmlFor={id} className="text-2xl font-bold leading-snug text-balance">
           쓴 돈이나 받은 돈을 한 줄로 적어 주세요
         </label>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-sand">
           {formatDate(date)}
           {isToday ? ' (오늘)' : ''} 날짜로 적어요
         </p>
-      </div>
+      </Hero>
       <div className="flex flex-col gap-2">
         <textarea
           id={id}
@@ -53,7 +53,7 @@ export function InputScreen({
           aria-describedby={`${id}-count`}
           className="w-full resize-none rounded-2xl border border-input bg-card p-4 text-base leading-relaxed outline-none placeholder:text-muted-foreground/70 focus:border-foreground disabled:bg-muted disabled:text-muted-foreground"
         />
-        <p id={`${id}-count`} className="text-right text-sm text-muted-foreground tabular-nums">
+        <p id={`${id}-count`} className="text-right text-sm tabular-nums">
           {text.length} / {TEXT_LIMIT}
         </p>
         {unsupported && <UnsupportedNote reason={unsupported} />}
@@ -117,7 +117,9 @@ export function AmountAskScreen({
         if (value) onNext(value)
       }}
     >
-      <ScreenHeader title="금액 묻기" onBack={onRetry} />
+      <Hero>
+        <ScreenHeader title="금액 묻기" onBack={onRetry} />
+      </Hero>
       <SourceText>{text}</SourceText>
       <Card className="flex flex-col gap-4">
         <h2 className="text-xl font-bold">얼마였나요?</h2>

@@ -11,6 +11,7 @@ import {
   FieldError,
   NeedsCheckBadge,
   NeedsCheckNote,
+  Hero,
   ScreenHeader,
   Segmented,
   SourceText,
@@ -79,12 +80,12 @@ export function EntryForm({
         if (issues.length === 0) onSave()
       }}
     >
-      <div className="flex items-center justify-between gap-3">
+      <Hero className="flex items-center justify-between gap-3">
         <ScreenHeader title={title} onBack={onBack} />
         {mode === 'result' && isIncome && (
           <span className="rounded-full bg-card px-3 py-1 text-sm font-semibold text-income">수입</span>
         )}
-      </div>
+      </Hero>
 
       {mode === 'failed' && (
         <p role="status" className="text-base font-medium leading-relaxed">
@@ -241,7 +242,7 @@ export function EntryForm({
         </Card>
       )}
 
-      {firstMissing && <p className="text-sm text-muted-foreground">{firstMissing.message}</p>}
+      {firstMissing && <p className="text-sm font-medium">{firstMissing.message}</p>}
       <ActionRow>
         <AppButton variant="secondary" onClick={onBack}>
           {mode === 'edit' ? '취소' : '다시 쓰기'}

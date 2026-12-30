@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#DAD7CD',
+  themeColor: '#344E41',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ko" className={`bg-background ${notoSansKr.variable}`}>
+    <html lang="ko" className={notoSansKr.variable}>
       <head>
         <link
           rel="stylesheet"

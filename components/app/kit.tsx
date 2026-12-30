@@ -11,9 +11,9 @@ type ButtonSize = 'lg' | 'sm'
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  secondary: 'border border-input bg-card text-foreground hover:bg-muted',
+  secondary: 'border border-sand bg-secondary text-foreground hover:bg-sand',
   danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-  ghost: 'text-foreground underline underline-offset-4 hover:bg-muted',
+  ghost: 'text-foreground underline underline-offset-4 hover:bg-card/40',
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -57,6 +57,11 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <section className={cn('rounded-2xl border border-border bg-card p-4', className)}>{children}</section>
 }
 
+/** 화면 맨 위의 진한 초록 영역. 제목과 가장 중요한 값을 담아요. */
+export function Hero({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('-mx-5 rounded-b-3xl bg-deep bg-hero px-5 text-white', className)}>{children}</div>
+}
+
 export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {
   return (
     <header className="flex h-14 items-center gap-1">
@@ -65,7 +70,7 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
           type="button"
           onClick={onBack}
           aria-label="뒤로"
-          className="-ml-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
+          className="-ml-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
         >
           <ChevronLeft className="size-6" aria-hidden="true" />
         </button>
@@ -153,7 +158,7 @@ export function EmptyState({
 }) {
   return (
     <Card className="flex flex-col items-center gap-3 px-5 py-10 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">{icon}</span>
+      <span className="flex size-12 items-center justify-center rounded-full bg-moss text-white">{icon}</span>
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold">{title}</h2>
         <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{description}</p>
@@ -287,13 +292,13 @@ export function Segmented<T extends string>({
   return (
     <fieldset className="flex min-w-0 flex-col">
       <legend className={cn('mb-1.5 text-sm font-medium text-muted-foreground', hideLabel && 'sr-only')}>{label}</legend>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1">
         {options.map((o) => (
           <label
             key={o.value}
             className={cn(
               'flex h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring',
-              value === o.value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground',
+              value === o.value ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground',
               o.disabled && 'cursor-not-allowed opacity-40',
             )}
           >

@@ -19,7 +19,8 @@ import { parseText } from '@/lib/ai/client'
 import { nextStep, type NextStep } from '@/lib/ai/next-step'
 import { monthOf } from '@/lib/domain/date'
 import { createDraft, draftFromEntry, type Draft } from '@/lib/domain/draft'
-import type { MonthString } from '@/lib/domain/month'
+import { summarizeMonth, type MonthString } from '@/lib/domain/month'
+import { moodOf } from '@/lib/domain/mood'
 import { listReceivables, type OpenShare } from '@/lib/domain/settle'
 import type { DateString, Ledger, StoredData, Won } from '@/lib/domain/types'
 import {
@@ -109,6 +110,15 @@ function ReadyApp({ data, today }: { data: StoredData; today: DateString }) {
 
   const receivables = listReceivables(ledger)
   const totalReceivable = receivables.reduce((sum, r) => sum + r.total, 0)
+
+  // 숲의 분위기: 캘린더에서는 보고 있는 달, 다른 탭에서는 이번 달의 합계를 따라가요
+  const mood = moodOf(summarizeMonth(ledger, tab === 'calendar' ? month : monthOf(today)).total)
+  useEffect(() => {
+    document.documentElement.dataset.mood = mood
+    return () => {
+      delete document.documentElement.dataset.mood
+    }
+  }, [mood])
 
   /** 기록을 바꿔요. 바꾸지 못하면 이유를 보여주고 false */
   const change = (action: (ledger: Ledger) => Ledger): boolean => {

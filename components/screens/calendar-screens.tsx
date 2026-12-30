@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AppButton, Card, NeedsCheckNote, Won } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, Hero, NeedsCheckNote, Won } from '@/components/app/kit'
 import { dayOf, formatDate, formatMonth, monthCells, shiftMonth } from '@/lib/domain/date'
 import { summarizeDay } from '@/lib/domain/day'
 import { summarizeExpense } from '@/lib/domain/expense'
@@ -69,52 +69,54 @@ export function CalendarScreen({
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex h-14 items-center justify-between">
-        <button
-          type="button"
-          aria-label="지난달"
-          onClick={() => onMonth(shiftMonth(month, -1))}
-          className="-ml-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
-        >
-          <ChevronLeft className="size-6" aria-hidden="true" />
-        </button>
-        <h1 className="text-lg font-semibold" aria-live="polite">
-          {formatMonth(month)}
-        </h1>
-        <button
-          type="button"
-          aria-label="다음 달"
-          onClick={() => onMonth(shiftMonth(month, 1))}
-          className="-mr-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
-        >
-          <ChevronRight className="size-6" aria-hidden="true" />
-        </button>
-      </header>
+      <Hero className="flex flex-col gap-2 pb-5">
+        <header className="flex h-14 items-center justify-between">
+          <button
+            type="button"
+            aria-label="지난달"
+            onClick={() => onMonth(shiftMonth(month, -1))}
+            className="-ml-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
+          >
+            <ChevronLeft className="size-6" aria-hidden="true" />
+          </button>
+          <h1 className="text-lg font-semibold" aria-live="polite">
+            {formatMonth(month)}
+          </h1>
+          <button
+            type="button"
+            aria-label="다음 달"
+            onClick={() => onMonth(shiftMonth(month, 1))}
+            className="-mr-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
+          >
+            <ChevronRight className="size-6" aria-hidden="true" />
+          </button>
+        </header>
 
-      <section aria-label="달 합계" className="flex flex-col gap-3">
-        <dl className="flex flex-col gap-1">
-          {rows.map((r) => (
-            <div key={r.label} className="flex items-baseline justify-between gap-3">
-              <dt className="text-base text-muted-foreground">{r.label}</dt>
-              <dd className={cn('text-2xl font-bold whitespace-nowrap tabular-nums', r.className)}>{r.text}</dd>
-            </div>
-          ))}
-        </dl>
-        {hasExpense ? (
-          <ul aria-label="항목별 지출" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {summary.expenseByCategory.map((c) => (
-              <li key={c.category}>
-                {c.category} <Won amount={c.amount} className="font-medium text-foreground" />
-              </li>
+        <section aria-label="달 합계" className="-mx-2 flex flex-col gap-3 rounded-2xl bg-card p-4 text-card-foreground">
+          <dl className="flex flex-col gap-1">
+            {rows.map((r) => (
+              <div key={r.label} className="flex items-baseline justify-between gap-3">
+                <dt className="text-base text-muted-foreground">{r.label}</dt>
+                <dd className={cn('text-2xl font-bold whitespace-nowrap tabular-nums', r.className)}>{r.text}</dd>
+              </div>
             ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">아직 적은 지출이 없어요</p>
-        )}
-      </section>
+          </dl>
+          {hasExpense ? (
+            <ul aria-label="항목별 지출" className="flex flex-wrap gap-1.5 text-sm text-muted-foreground">
+              {summary.expenseByCategory.map((c) => (
+                <li key={c.category} className="rounded-full bg-accent px-3 py-1">
+                  {c.category} <Won amount={c.amount} className="font-medium text-foreground" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">아직 적은 지출이 없어요</p>
+          )}
+        </section>
+      </Hero>
 
       <Card className="-mx-2 px-1.5 py-3">
-        <div className="grid grid-cols-7" aria-hidden="true">
+        <div className="mb-1 grid grid-cols-7 rounded-lg bg-sand" aria-hidden="true">
           {weekdays.map((w) => (
             <span key={w} className="py-1 text-center text-xs font-medium text-muted-foreground">
               {w}
@@ -138,7 +140,7 @@ export function CalendarScreen({
           )}
         </div>
         <p className="mt-2 flex items-center justify-end gap-1.5 px-2 text-xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-receivable" aria-hidden="true" />
+          <span className="size-1.5 rounded-full bg-moss" aria-hidden="true" />
           받을 돈 있음
         </p>
       </Card>
@@ -193,7 +195,7 @@ function DayCell({
       <span
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-full text-sm tabular-nums',
-          isToday && 'bg-foreground font-semibold text-background',
+          isToday && 'bg-primary font-semibold text-primary-foreground',
         )}
       >
         {dayOf(date)}
@@ -204,7 +206,7 @@ function DayCell({
       {day.expenses.length > 0 && (
         <span className={cn(sizeOf(expenseText), amountClass, 'text-expense')}>{expenseText}</span>
       )}
-      {day.remaining > 0 && <span className="size-1.5 shrink-0 rounded-full bg-receivable" />}
+      {day.remaining > 0 && <span className="size-1.5 shrink-0 rounded-full bg-moss" />}
     </button>
   )
 }

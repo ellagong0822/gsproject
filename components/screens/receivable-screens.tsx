@@ -3,7 +3,7 @@
 import { HandCoins, LoaderCircle } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AppButton, Card, ChangeRows, EmptyState, Won, fieldClass } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, ChangeRows, EmptyState, Hero, Won, fieldClass } from '@/components/app/kit'
 import { entryTitle } from '@/components/screens/calendar-screens'
 import { TEXT_LIMIT } from '@/lib/ai/answer'
 import { formatDate } from '@/lib/domain/date'
@@ -36,13 +36,12 @@ export function ReceivableScreen({
   const inputId = useId()
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex h-14 items-center">
-        <h1 className="text-lg font-semibold">받을 돈</h1>
-      </header>
-      <Won
-        amount={receivables.reduce((sum, r) => sum + r.total, 0)}
-        className="text-4xl font-bold text-receivable"
-      />
+      <Hero className="pb-7">
+        <header className="flex h-14 items-center">
+          <h1 className="text-lg font-semibold">받을 돈</h1>
+        </header>
+        <Won amount={receivables.reduce((sum, r) => sum + r.total, 0)} className="text-4xl font-bold" />
+      </Hero>
 
       {receivables.length === 0 ? (
         <EmptyState
@@ -59,7 +58,7 @@ export function ReceivableScreen({
               if (text.trim() !== '' && !loading) onSubmit()
             }}
           >
-            <label htmlFor={inputId} className="text-sm font-medium text-muted-foreground">
+            <label htmlFor={inputId} className="text-sm font-medium">
               받은 돈을 한 줄로 적어 주세요
             </label>
             <div className="flex gap-2">
@@ -83,8 +82,8 @@ export function ReceivableScreen({
           <ul className="flex flex-col gap-3">
             {receivables.map((person) => (
               <li key={person.name}>
-                <Card className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
+                <Card className="flex flex-col overflow-hidden p-0">
+                  <div className="flex items-center gap-3 bg-sage/50 px-4 py-3">
                     <h2 className="min-w-0 flex-1 text-lg font-semibold break-all">{person.name}</h2>
                     <Won amount={person.total} className="text-xl font-bold text-receivable" />
                     <AppButton
@@ -95,7 +94,7 @@ export function ReceivableScreen({
                       받음
                     </AppButton>
                   </div>
-                  <ul className="flex flex-col gap-4 border-t border-border pt-3">
+                  <ul className="flex flex-col gap-4 p-4">
                     {person.items.map((item) => (
                       <li key={item.shareId} className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-3 text-sm">
