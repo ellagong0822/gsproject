@@ -1,6 +1,6 @@
 # 더치페이 가계부 디자인 문서
 
-2026-12-30 기준. 지금 앱에 적용된 디자인을 정리했다. 화면별 모습은 [design-mockup.html](design-mockup.html)에서 본다.
+2026-12-30 기준. [개선 계획](07-design-improvement-plan.md)의 U1~U5까지 적용한 디자인을 정리했다. 화면별 모습은 [design-mockup.html](design-mockup.html)에서 본다.
 
 - 색과 숲 그림의 규칙은 이 문서가 기준이다.
 - 화면의 배치와 문구는 [화면기획서](03-screen-spec.md)와 [PRD](04-prd.md)를 따른다.
