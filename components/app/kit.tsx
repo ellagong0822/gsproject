@@ -1,6 +1,7 @@
 'use client'
 
-import { CalendarDays, ChevronDown, ChevronLeft, CircleAlert, TriangleAlert } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, CircleAlert, MessageCircle, TriangleAlert } from 'lucide-react'
+import Link from 'next/link'
 import { useId, useState, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { formatNumber, formatWon } from '@/lib/domain/format'
 import { MAX_AMOUNT } from '@/lib/domain/validate'
@@ -80,6 +81,22 @@ export function Card({ children, className }: { children: ReactNode; className?:
 /** 화면 맨 위의 진한 초록 영역. 제목과 가장 중요한 값을 담아요. */
 export function Hero({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn('-mx-5 rounded-b-3xl bg-deep bg-hero px-5 text-white', className)}>{children}</div>
+}
+
+/** Hero 오른쪽 위의 방명록 버튼. Hero에 relative를 함께 줘야 해요 */
+export function GuestbookLink({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/guestbook"
+      className={cn(
+        'absolute top-2 right-4 inline-flex h-11 items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-3.5 text-sm font-semibold text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white',
+        className,
+      )}
+    >
+      <MessageCircle className="size-4" aria-hidden="true" />
+      방명록
+    </Link>
+  )
 }
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {

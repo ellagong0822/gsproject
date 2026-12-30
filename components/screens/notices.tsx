@@ -3,7 +3,7 @@
 import { FileWarning, ShieldAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { BottomSheet } from '@/components/app/app-frame'
-import { ActionRow, AppButton, Card, Hero, Won } from '@/components/app/kit'
+import { ActionRow, AppButton, Card, GuestbookLink, Hero, Won } from '@/components/app/kit'
 import type { Receivable } from '@/lib/domain/settle'
 
 const onboardingLines = [
@@ -19,7 +19,8 @@ export function OnboardingScreen({ onAgree }: { onAgree: () => void }) {
   return (
     <div className="flex flex-1 flex-col justify-between gap-10">
       <div className="flex flex-col gap-6">
-        <Hero className="pt-16 pb-7">
+        <Hero className="relative pt-16 pb-7">
+          <GuestbookLink />
           <h1 className="text-2xl font-bold leading-snug text-balance">시작하기 전에 읽어 주세요</h1>
         </Hero>
         <Card>
