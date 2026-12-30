@@ -116,6 +116,28 @@
   image-rendering: pixelated;
 }
 
+/* 날짜 칸. 기본 달력 아이콘은 투명하게 두어, 같은 자리의 앱 아이콘을 누르면 기기의 달력이 열려요 */
+.date-field::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.75rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* 아이폰에서 날짜가 가운데로 가지 않게 */
+.date-field::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* Firefox는 기본 아이콘을 숨길 수 없어서 앱 아이콘을 빼요 */
+@supports (-moz-appearance: none) {
+  .date-field-icon {
+    display: none;
+  }
+}
+
 @layer base {
   /* 넓은 화면의 바깥 여백에 까는 픽셀 숲. 점 하나가 4px이에요 */
   @media (min-width: 431px) {

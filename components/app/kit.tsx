@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeft, CircleAlert, TriangleAlert } from 'lucide-react'
-import { useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { CalendarDays, ChevronDown, ChevronLeft, CircleAlert, TriangleAlert } from 'lucide-react'
+import { useId, useState, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { formatNumber, formatWon } from '@/lib/domain/format'
 import { MAX_AMOUNT } from '@/lib/domain/validate'
 import { cn } from '@/lib/utils'
@@ -259,6 +259,18 @@ export function AmountField({
 export const fieldClass =
   'h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground/85 focus:border-foreground'
 
+const fieldIconClass = 'pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-moss'
+
+/** 목록에서 고르는 칸. 모양만 맞추고, 열리는 목록은 기기의 것을 써요 */
+export function SelectField({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative min-w-0 flex-1">
+      <select className={cn(fieldClass, 'appearance-none truncate pr-11', className)} {...props} />
+      <ChevronDown className={fieldIconClass} aria-hidden="true" />
+    </div>
+  )
+}
+
 /** 오늘보다 뒤의 날짜는 고를 수 없어요 (Q9) */
 export function DateField({
   label,
@@ -279,16 +291,19 @@ export function DateField({
       <label htmlFor={id} className="text-sm font-medium text-muted-foreground">
         {label}
       </label>
-      <input
-        id={id}
-        type="date"
-        value={value}
-        max={max}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={cn(fieldClass, 'appearance-none', error && 'border-destructive')}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          type="date"
+          value={value}
+          max={max}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn(fieldClass, 'date-field appearance-none', error && 'border-destructive')}
+        />
+        <CalendarDays className={cn(fieldIconClass, 'date-field-icon')} aria-hidden="true" />
+      </div>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   )

@@ -13,6 +13,7 @@ import {
   Hero,
   ScreenHeader,
   Segmented,
+  SelectField,
   SourceText,
   StickyActions,
   Won,
@@ -283,7 +284,7 @@ function CategoryField({
         {onConfirm && <NeedsCheckBadge />}
       </div>
       <div className="flex gap-2">
-        <select
+        <SelectField
           id={id}
           value={adding ? NEW : (value ?? '')}
           onChange={(e) => {
@@ -291,7 +292,6 @@ function CategoryField({
             setAdding(isNew)
             if (!isNew) onChange(e.target.value)
           }}
-          className={fieldClass}
         >
           <option value="" disabled>
             고르기
@@ -302,7 +302,7 @@ function CategoryField({
             </option>
           ))}
           <option value={NEW}>+ 새 항목</option>
-        </select>
+        </SelectField>
         {onConfirm && (
           <AppButton variant="secondary" size="sm" className="h-12" onClick={onConfirm}>
             확인했어요
